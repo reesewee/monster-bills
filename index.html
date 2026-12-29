@@ -8,7 +8,7 @@
 <title>Monsters</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Monsters"><meta name="theme-color" content="#ffd23f">
-<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-3d.png"><link rel="icon" href="icon-3d.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&text=%E8%B4%A6%E5%8D%95%E6%B1%87%E7%8E%87&display=swap">
 <style>
@@ -128,7 +128,7 @@ const money=n=>"S$"+n.toLocaleString("en-SG",{minimumFractionDigits:2,maximumFra
 const round=n=>"S$"+Math.round(n).toLocaleString("en-SG");
 const num=s=>{s=String(s).trim().replace(/,(?=\d{3}(\D|$))/g,"").replace(",",".");return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN};
 const okRate=r=>r>=2&&r<=5;
-const pic=k=>{const i=el("img");i.src=`m/${k}.webp`;i.alt="";i.width=i.height=128;return i};
+const pic=(k,happy)=>{const i=el("img");i.src=`m/${k}${happy?"-happy":""}.webp`;i.alt="";i.width=i.height=128;return i};
 const ym=s=>s.split("-").map(Number);
 const add=(s,n)=>{const[y,m]=ym(s),d=new Date(y,m-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const mName=(s,o={month:"long",year:"numeric"})=>{const[y,m]=ym(s);return new Date(y,m-1,1).toLocaleDateString("en-SG",o)};
@@ -163,7 +163,7 @@ function render(){
   const v=sgd(b),done=!!S.paid[b.id],e=el("button","bill"+(b.day?"":" tbc"));
   total+=v;if(!done){left+=v;cnt++}
   e.type="button";e.dataset.id=b.id;if(!editing)e.setAttribute("aria-pressed",done);
-  e.append(pic(b.m));
+  e.append(pic(b.m,done));new Image().src=`m/${b.m}-happy.webp`;
   const mid=el("span"),d=el("small","",b.day?due(b).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})+" ":"No date yet");
   if(b.day&&!done){const k=Math.round((due(b)-today)/864e5);if(k<=3)d.append(el("span","tag"+(k<0?" late":""),k<0?"Overdue":k===0?"Today":k===1?"Tomorrow":"In "+k+" days"))}
   mid.append(el("b","",b.name),d,el("small","",b.how));
