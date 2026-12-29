@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Monsters</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Monsters"><meta name="theme-color" content="#ffd23f">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&text=%E8%B4%A6%E5%8D%95%E6%B1%87%E7%8E%87&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#ffd23f;color:#1a1a1a;color-scheme:light;font:16px/1.45 'DM Sans','ZCOOL KuaiLe',system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+h1,h2,.fat{font-family:'Bagel Fat One','ZCOOL KuaiLe',system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:44px}h2{font-size:28px}p{margin:0}
+header{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:8px;align-items:center}
+header img{width:124px;height:124px;display:block}
+.pill{display:inline-block;background:#1a1a1a;color:#ffd23f;font-weight:800;font-size:14px;padding:4px 12px;border-radius:99px;transform:rotate(-2deg);margin-bottom:10px}
+#finding{grid-column:1/-1;font-size:19px;font-weight:600}
+.card{background:#fff;border:4px solid #1a1a1a;border-radius:24px;box-shadow:5px 5px 0 #1a1a1a;padding:16px}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.figs .card{padding:10px;border-radius:18px;border-width:3px;box-shadow:4px 4px 0 #1a1a1a;font-size:13px;font-weight:600;line-height:1.25}
+.figs .fat{display:block;font-size:clamp(15px,5.1vw,26px);margin-bottom:3px}
+.grape{background:#6b4eff;color:#fff}.tom{background:#c93414;color:#fff}.lime{background:#b6f36a}
+label{font-weight:800;display:block}
+.eq{display:flex;align-items:center;gap:10px;font-size:26px;margin-top:8px}
+input{font:800 24px 'DM Sans',system-ui,sans-serif;color:#1a1a1a;background:#fff;border:3px solid #1a1a1a;border-radius:14px;height:54px;padding:0 14px;width:130px}
+input[aria-invalid=true]{background:#ffe0d8}
+input::placeholder{color:#767676;font-weight:600}
+:focus-visible{outline:4px solid #6b4eff;outline-offset:3px}
+.sm{font-size:14px}
+.bill{width:100%;display:grid;grid-template-columns:62px minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:10px;border:3px solid #1a1a1a;border-radius:18px;background:#fff7d1;color:inherit;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+.bill.tbc{background:#f1ecff}.bill[aria-pressed=true]{background:#e4f9c9}
+.bill svg{width:58px;height:58px;display:block;overflow:visible}
+.bill small{display:block;font-size:13px;color:#4a4a4a}
+.bill b{display:block;line-height:1.2;font-weight:800}
+.bill[aria-pressed=true] b{text-decoration:line-through}
+.bill .a{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.bill .t{width:40px;height:40px;border:3px solid #1a1a1a;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:24px;font-weight:800}
+.bill[aria-pressed=true] .t{background:#b6f36a}
+.bill:disabled,input:disabled{opacity:.6}
+.tag{display:inline-block;background:#1a1a1a;color:#ffd23f;border-radius:99px;font-size:13px;font-weight:800;padding:0 8px}
+.tag.late{background:#c93414;color:#fff}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) 74px;gap:10px;align-items:center}
+.row b{text-align:right}.bar{height:20px;border:3px solid #1a1a1a;border-radius:99px}
+.dash{border:3px dashed #1a1a1a;border-radius:18px;padding:12px;background:#fff7d1;font-size:15px}
+summary{font-size:22px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+ol{padding-left:22px;margin:8px 0 0;display:grid;gap:8px}
+.icon{width:120px;height:120px;border-radius:27px;border:3px solid #1a1a1a;display:block;margin:12px 0}
+.copy{font:800 16px 'DM Sans',sans-serif;min-height:48px;padding:0 18px;border:3px solid #1a1a1a;border-radius:14px;background:#ffd23f;color:#1a1a1a}
+.url{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+@media(max-width:379px){h1{font-size:36px}.bill{grid-template-columns:58px minmax(0,1fr) 40px}.bill .a{grid-column:2;text-align:left}.bill .t{grid-column:3;grid-row:1/span 2}.bill svg{grid-row:1/span 2}}
+
+[hidden]{display:none!important}
+.btn{font:800 16px 'DM Sans',system-ui,sans-serif;min-height:48px;padding:0 16px;border:3px solid #1a1a1a;border-radius:14px;background:#ffd23f;color:#1a1a1a;cursor:pointer;touch-action:manipulation}
+.btn.w{background:#fff}.btn.red{background:#c93414;color:#fff}.btns{display:flex;flex-wrap:wrap;gap:10px}
+dialog{border:4px solid #1a1a1a;border-radius:24px;padding:18px;width:min(440px,calc(100vw - 24px));max-height:88dvh;overflow:auto;background:#fff;color:#1a1a1a}
+dialog::backdrop{background:rgba(26,26,26,.6)}
+.f{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.f label{font-size:14px}
+.f input:not([type=checkbox]),.f select{width:100%;height:48px;font:600 17px 'DM Sans',system-ui,sans-serif;margin-top:4px}
+select{border:3px solid #1a1a1a;border-radius:14px;background:#fff;color:#1a1a1a;padding:0 10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:26px;height:26px;padding:0;accent-color:#6b4eff}
+textarea{width:100%;height:130px;font:14px/1.4 ui-monospace,Menlo,monospace;font-size:16px;border:3px solid #1a1a1a;border-radius:14px;padding:10px;color:#1a1a1a;background:#fff}
+.err{color:#a8260b;font-weight:800}
+</style>
+</head>
+<body>
+<main id="start" hidden>
+ <header><div><h1>Money monsters</h1></div><img src="icon.png" alt="Orange one-eyed monster" style="border-radius:28px"></header>
+ <section class="card stack" id="install" hidden>
+  <h2>First, add me to your Home Screen</h2>
+  <ol><li>Tap Safari's <b>Share</b> button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open me from the monster icon and paste your setup code there.</li></ol>
+  <p class="sm">The icon keeps its own storage, so a code pasted in Safari won't show up in it.</p>
+  <button class="btn w" id="here" type="button">Use it in this browser instead</button>
+ </section>
+ <section class="card stack" id="setup" hidden>
+  <h2>Paste your setup code</h2>
+  <p class="sm">Your bills are stored on this device only. Nothing is sent anywhere.</p>
+  <textarea id="code" aria-label="Setup code" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  <p class="err sm" id="codeErr" role="alert"></p>
+  <div class="btns"><button class="btn" id="load" type="button">Load my bills</button><button class="btn w" id="empty" type="button">Start empty</button></div>
+ </section>
+</main>
+<main id="app" hidden>
+<header><div><span class="pill" id="month"></span><h1>My money monsters</h1></div><img src="icon.png" alt="Orange one-eyed monster"><p id="finding"></p></header>
+<section class="card lime"><label for="rate">My real exchange rate this month · 汇率</label>
+ <div class="eq fat"><span>S$1 = RM</span><input id="rate" inputmode="decimal" autocomplete="off" placeholder="3.30" aria-describedby="rateNote"></div>
+ <p class="sm" id="rateNote" style="margin-top:8px" aria-live="polite"></p></section>
+<section class="figs"><div class="card grape"><span class="fat" id="fBills"></span>Bills this month</div><div class="card tom"><span class="fat" id="fGap"></span><span id="fGapL"></span></div><div class="card"><span class="fat" id="fLeft"></span><span id="fLeftL"></span></div></section>
+<section class="card stack"><h2>Bills · 账单</h2><p class="sm" id="hint"></p><p class="err sm" id="saveErr" role="alert"></p>
+ <div class="stack" id="list"></div>
+ <div class="btns"><button class="btn" id="add" type="button">Add a bill</button><button class="btn w" id="edit" type="button">Edit bills</button></div></section>
+<section class="card grape stack"><h2>Does my salary cover it?</h2><div class="stack" id="flow"></div><p id="verdict" style="font-size:18px;font-weight:800"></p><button class="btn w" id="nums" type="button">Change my numbers</button></section>
+<section class="card stack" id="laterBox"><h2>Big ones later</h2><div class="stack" id="later"></div></section>
+<section class="card stack"><h2>Month and backup</h2><p class="sm">Only this device has your bills. Copy a backup after big changes and keep it somewhere private.</p>
+ <div class="btns"><button class="btn" id="next" type="button"></button><button class="btn w" id="backup" type="button">Copy backup</button><button class="btn w" id="restore" type="button">Paste a code</button></div>
+ <p class="sm" id="msg" role="status"></p><a class="btn" id="gh" hidden target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Now paste it into GitHub</a><textarea id="out" readonly hidden aria-label="Backup code"></textarea></section>
+</main>
+<dialog id="dBill" aria-labelledby="dT"><form class="f" id="fB" method="dialog"><h2 id="dT"></h2>
+ <label>Name<input id="bN" maxlength="60" autocomplete="off"></label>
+ <div class="two"><label>Amount<input id="bA" inputmode="decimal" autocomplete="off"></label><label>Currency<select id="bC"><option value="SGD">S$</option><option value="MYR">RM</option></select></label>
+ <label>Day of month<input id="bD" inputmode="numeric" placeholder="No date" autocomplete="off"></label><label>Monster<select id="bM"></select></label></div>
+ <label>How I pay<input id="bH" maxlength="80" autocomplete="off"></label>
+ <label class="chk"><input type="checkbox" id="bR">Comes every month</label>
+ <p class="err sm" id="bE" role="alert"></p>
+ <div class="btns"><button class="btn" id="bS">Save</button><button class="btn w" id="bX" type="button">Cancel</button><button class="btn red" id="bK" type="button">Delete</button></div></form></dialog>
+<dialog id="dNum" aria-labelledby="nT"><form class="f" id="fN" method="dialog"><h2 id="nT">My numbers (S$)</h2><div class="f" id="nF"></div><p class="err sm" id="nE" role="alert"></p><div class="btns"><button class="btn">Save</button><button class="btn w" id="nX" type="button">Cancel</button></div></form></dialog>
+<script>
+{
+const KEY="monster-bills-v1",EST=3.3;
+const M={trust:["#7fd6ff","M10 18C20 12 46 12 54 18L56 46C46 52 20 52 10 46Z","M22 15L17 4M42 15L47 4","none",[[24,32,6],[42,31,7]],"M22 43L27 39L32 43L37 39L42 43","none"],
+ ptptn:["#b6f36a","M32 8C50 8 56 24 54 40C54 56 42 60 32 58C20 60 10 54 10 40C8 22 16 8 32 8Z","M18 16C12 6 20 2 23 11M46 16C52 6 44 2 41 11","none",[[32,28,11]],"M22 46C28 41 34 50 42 45","none"],
+ digi:["#ffb347","M6 46C8 32 22 28 34 30C48 30 58 38 58 48C58 56 8 58 6 46Z","M27 31L21 13M38 31L44 13","none",[[21,11,6],[44,11,5]],"M24 46C30 50 36 50 42 46","none"],
+ mari:["#ff5a36","M32 4C52 4 62 18 60 34C60 52 48 62 32 60C14 62 4 50 4 34C2 16 14 4 32 4Z","","none",[[19,21,6],[34,16,8],[49,23,5]],"M13 37L19 45L25 37L31 45L37 37L43 45L51 37C47 55 17 55 13 37Z","#1a1a1a"],
+ mama:["#e63946","M12 10L52 10L54 56L10 56Z","M12 10L32 28L52 10","#ffd23f",[[23,36,5],[41,36,5]],"M26 46C30 50 34 50 38 46","none"],
+ papa:["#c9a7ff","M8 30C20 26 44 26 56 30L56 58L8 58Z","M32 28L32 14M32 13C27 8 35 5 32 1C38 6 36 11 32 13","#ffb347",[[22,40,6],[42,39,4]],"M28 49C28 54 36 54 36 49C36 45 28 45 28 49Z","#1a1a1a"],
+ dress:["#6b4eff","M32 16C46 16 52 26 50 38C48 50 40 54 32 54C22 54 14 48 14 36C14 24 20 16 32 16Z","M15 30L2 22M14 37L2 42M16 44L6 54M49 30L62 22M50 37L62 42M48 44L58 54M32 16L32 2","none",[[24,30,5],[37,27,6],[30,39,3]],"M26 46L30 44L34 47L38 44","none"],
+ cny:["#f4a259","M8 38C8 24 22 18 32 18C44 18 56 24 56 38C56 52 44 58 32 58C20 58 8 52 8 38Z","M18 24C24 12 40 12 46 24C40 28 24 28 18 24Z","#ffd23f",[[22,36,7],[42,37,4]],"M26 47C30 51 36 51 40 47M33 49C33 56 39 56 38 50","none"]};
+const NAMES={trust:"Swipey",ptptn:"Pakcik Loan",digi:"Signal Slug",mari:"Big Chomp",mama:"Angbao Bun",papa:"Cake Goblin",dress:"Thread Spider",cny:"Tart Imp"};
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const money=n=>"S$"+n.toLocaleString("en-SG",{minimumFractionDigits:2,maximumFractionDigits:2});
+const round=n=>"S$"+Math.round(n).toLocaleString("en-SG");
+const num=s=>{s=String(s).trim().replace(/,(?=\d{3}(\D|$))/g,"").replace(",",".");return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):NaN};
+const okRate=r=>r>=2&&r<=5;
+const svg=m=>{const st='stroke="#1a1a1a" stroke-linecap="round" stroke-linejoin="round"';
+ // the flap or fruit with a fill sits in front of the body; legs and horns sit behind
+ const x=`<path d="${m[2]}" fill="${m[3]}" ${st} stroke-width="3"/>`,b=`<path d="${m[1]}" fill="${m[0]}" ${st} stroke-width="3"/>`;
+ return `<svg viewBox="0 0 64 64" aria-hidden="true">${m[3]==="#ffd23f"?b+x:x+b}${m[4].map(([a,c,r])=>`<circle cx="${a}" cy="${c}" r="${r}" fill="#fff" ${st} stroke-width="2.5"/><circle cx="${a+r*.25}" cy="${c+r*.2}" r="${r*.45}" fill="#1a1a1a"/>`).join("")}<path class="mouth" d="${m[5]}" fill="${m[6]}" ${st} stroke-width="2.5"/></svg>`};
+const ym=s=>s.split("-").map(Number);
+const add=(s,n)=>{const[y,m]=ym(s),d=new Date(y,m-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+const mName=(s,o={month:"long",year:"numeric"})=>{const[y,m]=ym(s);return new Date(y,m-1,1).toLocaleDateString("en-SG",o)};
+const due=b=>{const[y,m]=ym(S.month);return new Date(y,m-1,Math.min(b.day,new Date(y,m,0).getDate()))};
+const uid=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pos=(v,d=0)=>Number.isFinite(v)&&v>=0?v:d;
+const str=(v,n)=>String(v??"").slice(0,n);
+const isYM=s=>/^20\d\d-(0[1-9]|1[0-2])$/.test(s);
+
+// Turns any pasted or stored data into a safe, complete state. Throws if it isn't ours.
+function clean(d){
+ if(!d||d.app!=="monster-bills"||!Array.isArray(d.bills)||!isYM(d.month))throw new Error("format");
+ const ids=new Set();
+ const bills=d.bills.slice(0,100).map(b=>{let id=/^[a-z0-9]{1,30}$/.test(b.id)?b.id:uid();if(ids.has(id))id=uid();ids.add(id);
+  return{id,name:str(b.name,60)||"Bill",amt:pos(b.amt),cur:b.cur==="MYR"?"MYR":"SGD",day:Number.isInteger(b.day)&&b.day>=1&&b.day<=31?b.day:null,how:str(b.how,80),m:Object.hasOwn(M,b.m)?b.m:"mari",rep:!!b.rep}});
+ return{app:"monster-bills",month:d.month,limit:pos(d.limit),salary:pos(d.salary),
+  outs:(Array.isArray(d.outs)?d.outs:[]).slice(0,10).map(o=>({name:str(o.name,30),amt:pos(o.amt)})),
+  rate:okRate(d.rate)?d.rate:null,bills,paid:Object.fromEntries([...ids].filter(i=>d.paid&&d.paid[i]===true).map(i=>[i,true])),
+  later:(Array.isArray(d.later)?d.later:[]).filter(l=>/^20\d\d-\d\d-\d\d$/.test(l.date)&&isYM(l.from)).slice(0,30).map(l=>({name:str(l.name,60),note:str(l.note,120),date:l.date,amt:pos(l.amt),from:l.from})),
+  note:str(d.note,300),backup:/^[\w.-]{1,39}\/[\w.-]{1,100}$/.test(d.backup||"")?d.backup:""};
+}
+let S=null,editing=false,cur=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("saveErr").textContent=""}catch(e){$("saveErr").textContent="This device won't let me save. Your changes will be lost when you close me."}}
+
+function render(){
+ const own=okRate(S.rate),r=own?S.rate:EST,sgd=b=>b.cur==="MYR"?b.amt/r:b.amt;
+ const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+ const focus=document.activeElement?.dataset?.id;
+ $("month").textContent=mName(S.month);
+ let total=0,left=0,cnt=0;
+ const rows=[...S.bills].sort((a,b)=>(a.day||99)-(b.day||99)).map(b=>{
+  const v=sgd(b),done=!!S.paid[b.id],m=M[b.m],e=el("button","bill"+(b.day?"":" tbc"));
+  total+=v;if(!done){left+=v;cnt++}
+  e.type="button";e.dataset.id=b.id;if(!editing)e.setAttribute("aria-pressed",done);
+  e.innerHTML=svg(done?[...m.slice(0,5),"M20 42C26 52 38 52 44 42","none"]:m);
+  const mid=el("span"),d=el("small","",b.day?due(b).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})+" ":"No date yet");
+  if(b.day&&!done){const k=Math.round((due(b)-today)/864e5);if(k<=3)d.append(el("span","tag"+(k<0?" late":""),k<0?"Overdue":k===0?"Today":k===1?"Tomorrow":"In "+k+" days"))}
+  mid.append(el("b","",b.name),d,el("small","",b.how));
+  const a=el("span","a");a.append(el("span","",b.amt?(b.cur==="MYR"&&!own?"~":"")+money(v):"Not set"));if(b.cur==="MYR")a.append(el("small","","RM"+b.amt.toFixed(2)));
+  e.append(mid,a,el("span","t",editing?"✎":done?"✓":""));return e});
+ $("list").replaceChildren(...rows);
+ if(focus)rows.find(e=>e.dataset.id===focus)?.focus({preventScroll:true});
+ if(!rows.length)$("list").append(el("p","dash","No bills yet. Add your first one."));
+ if(S.note)$("list").append(el("p","dash",S.note));
+ $("hint").textContent=editing?"Tap a bill to change it.":"Tap a monster when its bill is paid.";
+ $("edit").textContent=editing?"Done editing":"Edit bills";
+ const gap=total-S.limit;
+ $("fBills").textContent=round(total);$("fGap").textContent=round(Math.abs(gap));$("fGapL").textContent=gap>0?"Over my limit":"Under my limit";
+ $("fLeft").textContent=round(left);$("fLeftL").textContent=cnt?`Still to pay (${cnt})`:"All paid!";
+ $("finding").textContent=`Bills come to ${round(total)}. That's ${round(Math.abs(gap))} ${gap>0?"over":"under"} my ${round(S.limit)} limit, before food and transport.`;
+ const col=["#b6f36a","#ffd23f","#7fd6ff","#c9a7ff"],max=Math.max(S.salary,total,1);
+ $("flow").replaceChildren(...[["Salary",S.salary,"#fff"],["Bills",total,"#ff5a36"],...S.outs.map((o,i)=>[o.name,o.amt,col[i%4]])].map(([l,v,c])=>{const w=el("div","row"),b=el("span","bar");b.style.background=c;b.style.width=Math.min(100,v/max*100)+"%";w.append(el("span","",l),b,el("b","",round(v)));return w}));
+ const over=S.salary-total-S.outs.reduce((s,o)=>s+o.amt,0);
+ $("verdict").textContent=over<0?`Short by ${round(-over)}. Save less this month, but don't take money out of savings.`:`Yes, with ${round(over)} left for daily spending.`;
+ const L=S.later.filter(l=>l.date.slice(0,7)>=S.month);
+ $("laterBox").hidden=!L.length;
+ $("later").replaceChildren(...L.map(l=>{const[y,m,d]=l.date.split("-").map(Number),[fy,fm]=ym(l.from),k=Math.max(1,(y-fy)*12+m-fm),e=el("div","dash");
+  e.append(el("b","",new Date(y,m-1,d).toLocaleDateString("en-SG",{day:"numeric",month:"short",year:"numeric"})+" · "+money(l.amt)),el("div","",l.name+(l.note?": "+l.note:"")));const p=el("div","",`, ${mName(l.from,{month:"short"})} to ${mName(add(l.date.slice(0,7),-1),{month:"short"})}`),s=el("span","fat",money(l.amt/k)+" a month");s.style.fontSize="22px";p.prepend(s);e.append(p);return e}));
+ $("next").textContent="Start "+mName(add(S.month,1),{month:"long"});arm=false;
+}
+function note(){const t=$("rate").value.trim(),bad=t!==""&&!okRate(num(t));$("rate").setAttribute("aria-invalid",bad);
+ $("rateNote").textContent=bad?"Type how many ringgit you got for S$1, between 2 and 5. "+(S.rate?"Your last good rate is still used.":"Still using 3.30 as a guess."):S.rate?"Using your own rate for ringgit bills.":"Using 3.30 as a guess (~) until you key in the rate you really got."}
+function show(){$("start").hidden=true;$("app").hidden=false;$("rate").value=S.rate??"";render();note()}
+function begin(paste){$("app").hidden=true;$("start").hidden=false;const own=navigator.standalone||matchMedia("(display-mode:standalone)").matches||paste;$("install").hidden=!!own;$("setup").hidden=!own;$("code").value="";$("codeErr").textContent="";$("empty").textContent=paste?"Go back":"Start empty"}
+
+let arm=false;
+$("here").onclick=()=>{$("install").hidden=true;$("setup").hidden=false};
+$("load").onclick=()=>{const t=$("code").value,i=t.indexOf("{"),j=t.lastIndexOf("}");
+ try{S=clean(JSON.parse(t.slice(i,j+1).replace(/[\u201c\u201d]/g,'"')));save();show();scrollTo(0,0)}catch(e){$("codeErr").textContent="That isn't a full setup code. Copy all of it, from the first { to the last }."}};
+$("empty").onclick=()=>{if(S)return show();const n=new Date();S=clean({app:"monster-bills",month:n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0"),bills:[],outs:[{name:"Savings",amt:0}]});save();show()};
+$("list").onclick=e=>{const b=e.target.closest(".bill");if(!b)return;const id=b.dataset.id;if(editing)return openBill(id);if(S.paid[id])delete S.paid[id];else S.paid[id]=true;save();render()};
+$("rate").oninput=()=>{const t=$("rate").value.trim(),v=num(t);if(t===""||okRate(v)){S.rate=t===""?null:v;save();render()}note()};
+$("edit").onclick=()=>{editing=!editing;render()};
+$("bM").append(...Object.entries(NAMES).map(([k,v])=>{const o=el("option","",v);o.value=k;return o}));
+function openBill(id){cur=id;const b=S.bills.find(x=>x.id===id)||{name:"",amt:"",cur:"SGD",day:null,how:"",m:Object.keys(M)[S.bills.length%8],rep:true};
+ $("dT").textContent=id?"Change this bill":"Add a bill";$("bN").value=b.name;$("bA").value=b.amt;$("bC").value=b.cur;$("bD").value=b.day??"";$("bM").value=b.m;$("bH").value=b.how;$("bR").checked=b.rep;$("bE").textContent="";$("bK").hidden=!id;$("bK").textContent="Delete";$("dBill").showModal()}
+$("add").onclick=()=>openBill(null);$("bX").onclick=()=>$("dBill").close();
+$("fB").onsubmit=e=>{e.preventDefault();const name=$("bN").value.trim(),a=$("bA").value.trim(),amt=a===""?0:num(a),d=$("bD").value.trim(),day=d===""?null:Number(d);
+ if(!name)return $("bE").textContent="Give the bill a name.";if(!(amt>=0))return $("bE").textContent="Type the amount as a number, like 45.49.";if(day!==null&&!(Number.isInteger(day)&&day>=1&&day<=31))return $("bE").textContent="Day must be 1 to 31, or empty.";
+ const b={id:cur||uid(),name,amt,cur:$("bC").value,day,how:$("bH").value.trim(),m:$("bM").value,rep:$("bR").checked},i=S.bills.findIndex(x=>x.id===cur);
+ if(i<0)S.bills.push(b);else S.bills[i]=b;save();$("dBill").close();render()};
+$("bK").onclick=()=>{if($("bK").textContent==="Delete")return $("bK").textContent="Tap again to delete";S.bills=S.bills.filter(b=>b.id!==cur);delete S.paid[cur];save();$("dBill").close();render()};
+$("nums").onclick=()=>{$("nE").textContent="";$("nF").replaceChildren(...[["My limit",S.limit],["Salary",S.salary],...S.outs.map(o=>[o.name,o.amt])].map(([l,v])=>{const w=el("label","",l),i=el("input");i.inputMode="decimal";i.value=v;w.append(i);return w}));$("dNum").showModal()};
+$("nX").onclick=()=>$("dNum").close();
+$("fN").onsubmit=e=>{e.preventDefault();const v=[...$("nF").querySelectorAll("input")].map(i=>num(i.value));if(v.some(x=>!(x>=0)))return $("nE").textContent="Every box needs a number.";[S.limit,S.salary]=v;S.outs.forEach((o,i)=>o.amt=v[i+2]);save();$("dNum").close();render()};
+$("next").onclick=()=>{const once=S.bills.filter(b=>!b.rep).length,open=S.bills.filter(b=>!S.paid[b.id]).length;
+ if(!arm){arm=true;$("next").textContent="Tap again to start";$("msg").textContent=`This clears your ticks and exchange rate, and removes ${once} one-time bill${once===1?"":"s"}.${open?` ${open} still not ticked as paid.`:""} Copy a backup first if you want to keep this month.`;return}
+ S.month=add(S.month,1);S.bills=S.bills.filter(b=>b.rep);S.paid={};S.rate=null;S.note="";$("out").hidden=true;$("gh").hidden=true;save();show();$("msg").textContent="Done. Now update the amounts that change, like your card bills.";scrollTo(0,0)};
+$("backup").onclick=async()=>{const t=JSON.stringify(S),n=new Date(),p=x=>String(x).padStart(2,"0");$("out").value=t;$("out").hidden=false;
+ if(S.backup){$("gh").hidden=false;$("gh").href=`https://github.com/${S.backup}/new/main?filename=${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}-${p(n.getHours())}${p(n.getMinutes())}${p(n.getSeconds())}.json`}try{await navigator.clipboard.writeText(t);$("msg").textContent=S.backup?"Copied. Tap below, paste it into the big box, then tap Commit changes.":"Copied. Paste it into a locked note."}catch(e){$("out").focus();$("out").select();$("msg").textContent="Copy the text below, then paste it "+(S.backup?"into GitHub.":"into a locked note.")}};
+$("restore").onclick=()=>{begin(true);scrollTo(0,0)};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S&&!$("app").hidden)render()});
+try{const t=localStorage.getItem(KEY);if(t)S=clean(JSON.parse(t))}catch(e){S=null}
+S?show():begin(false);
+navigator.storage?.persist?.().catch(()=>{});
+if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
