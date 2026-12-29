@@ -68,6 +68,11 @@ select{border:3px solid #1a1a1a;border-radius:14px;background:#fff;color:#1a1a1a
 .chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:26px;height:26px;padding:0;accent-color:#6b4eff}
 textarea{width:100%;height:130px;font:14px/1.4 ui-monospace,Menlo,monospace;font-size:16px;border:3px solid #1a1a1a;border-radius:14px;padding:10px;color:#1a1a1a;background:#fff}
 .err{color:#a8260b;font-weight:800}
+.pick{width:100%;display:flex;align-items:center;gap:12px;margin-top:4px;padding:6px 12px;border:3px solid #1a1a1a;border-radius:14px;background:#fff7d1;color:#1a1a1a;font:800 16px 'DM Sans',system-ui,sans-serif;text-align:left;cursor:pointer}
+.pick svg{width:48px;height:48px;flex:none;overflow:visible}.pick small,.grid small{display:block;font-weight:600;font-size:13px;color:#4a4a4a}.pick i{margin-left:auto;font-style:normal;color:#4b32c8}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.grid button{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 4px;border:3px solid #1a1a1a;border-radius:14px;background:#fff;color:#1a1a1a;font:800 13px/1.2 'DM Sans',system-ui,sans-serif;text-align:center;cursor:pointer;overflow-wrap:anywhere}
+.grid svg{width:50px;height:50px;overflow:visible}.grid [aria-pressed=true]{background:#b6f36a}
 </style>
 </head>
 <body>
@@ -105,7 +110,8 @@ textarea{width:100%;height:130px;font:14px/1.4 ui-monospace,Menlo,monospace;font
 <dialog id="dBill" aria-labelledby="dT"><form class="f" id="fB" method="dialog"><h2 id="dT"></h2>
  <label>Name<input id="bN" maxlength="60" autocomplete="off"></label>
  <div class="two"><label>Amount<input id="bA" inputmode="decimal" autocomplete="off"></label><label>Currency<select id="bC"><option value="SGD">S$</option><option value="MYR">RM</option></select></label>
- <label>Day of month<input id="bD" inputmode="numeric" placeholder="No date" autocomplete="off"></label><label>Monster<select id="bM"></select></label></div>
+ <label>Day of month<input id="bD" inputmode="numeric" placeholder="No date" autocomplete="off"></label></div>
+ <div><b class="sm" id="mL">Category</b><button class="pick" id="bM" type="button" aria-expanded="false" aria-controls="mG"></button><div class="grid" id="mG" role="group" aria-labelledby="mL" hidden></div></div>
  <label>How I pay<input id="bH" maxlength="80" autocomplete="off"></label>
  <label class="chk"><input type="checkbox" id="bR">Comes every month</label>
  <p class="err sm" id="bE" role="alert"></p>
@@ -121,8 +127,18 @@ const M={trust:["#7fd6ff","M10 18C20 12 46 12 54 18L56 46C46 52 20 52 10 46Z","M
  mama:["#e63946","M12 10L52 10L54 56L10 56Z","M12 10L32 28L52 10","#ffd23f",[[23,36,5],[41,36,5]],"M26 46C30 50 34 50 38 46","none"],
  papa:["#c9a7ff","M8 30C20 26 44 26 56 30L56 58L8 58Z","M32 28L32 14M32 13C27 8 35 5 32 1C38 6 36 11 32 13","#ffb347",[[22,40,6],[42,39,4]],"M28 49C28 54 36 54 36 49C36 45 28 45 28 49Z","#1a1a1a"],
  dress:["#6b4eff","M32 16C46 16 52 26 50 38C48 50 40 54 32 54C22 54 14 48 14 36C14 24 20 16 32 16Z","M15 30L2 22M14 37L2 42M16 44L6 54M49 30L62 22M50 37L62 42M48 44L58 54M32 16L32 2","none",[[24,30,5],[37,27,6],[30,39,3]],"M26 46L30 44L34 47L38 44","none"],
- cny:["#f4a259","M8 38C8 24 22 18 32 18C44 18 56 24 56 38C56 52 44 58 32 58C20 58 8 52 8 38Z","M18 24C24 12 40 12 46 24C40 28 24 28 18 24Z","#ffd23f",[[22,36,7],[42,37,4]],"M26 47C30 51 36 51 40 47M33 49C33 56 39 56 38 50","none"]};
-const NAMES={trust:"Swipey",ptptn:"Pakcik Loan",digi:"Signal Slug",mari:"Big Chomp",mama:"Angbao Bun",papa:"Cake Goblin",dress:"Thread Spider",cny:"Tart Imp"};
+ cny:["#f4a259","M8 38C8 24 22 18 32 18C44 18 56 24 56 38C56 52 44 58 32 58C20 58 8 52 8 38Z","M18 24C24 12 40 12 46 24C40 28 24 28 18 24Z","#ffd23f",[[22,36,7],[42,37,4]],"M26 47C30 51 36 51 40 47M33 49C33 56 39 56 38 50","none"],
+ // extra slots: 8th = details drawn on top, 9th = happy mouth when paid
+ home:["#7fd6ff","M5 18H40C54 18 61 28 61 45H46C46 43 45 42 42 42H5Z","M23 18V9M12 8H34","none",[[15,26,5],[31,26,6]],"M14 37C18 33 22 38 26 35C29 33 32 35 34 37","none",'<path d="M53 49C50 54 49 56 50 58C52 61 56 60 56 57C56 55 55 53 53 49Z" fill="#6b4eff" stroke="#1a1a1a" stroke-width="2"/>',"M14 34C18 40 30 40 34 34"],
+ bus:["#ffd23f","M5 17C5 10 9 7 16 7H48C55 7 59 10 59 17V47H5Z","M17 47V59H9M47 47V59H55M5 22L1 28M59 22L63 28","none",[[20,21,8],[44,21,7]],"M19 36H45V42H19Z","#1a1a1a",'<path d="M26 36V42M32 36V42M38 36V42" stroke="#fff" stroke-width="2"/><circle cx="11" cy="40" r="3" fill="#ff5a36" stroke="#1a1a1a" stroke-width="2"/><circle cx="53" cy="40" r="3" fill="#ff5a36" stroke="#1a1a1a" stroke-width="2"/>',"M19 35C24 45 40 45 45 35Z"],
+ brolly:["#c9a7ff","M3 41C4 17 18 6 32 6C46 6 60 17 61 41C55 36 48 36 43 41C38 36 26 36 21 41C16 36 9 36 3 41Z","M32 6V2M32 37V54C32 62 21 62 21 54","none",[[22,21,6],[42,21,6]],"M23 30C28 33 36 33 41 30","none",'<path d="M26 31.500L28 36L30.500 32.300M33.500 32.300L36 36L38 31.500" fill="#fff" stroke="#1a1a1a" stroke-width="1.500"/>',"M22 28C27 35 37 35 42 28"],
+ achoo:["#b6f36a","M32 11C46 11 54 21 54 33C54 46 45 54 32 54C19 54 10 46 10 33C10 20 19 11 32 11Z","M32 11V3M48 18L54 11M54 33H62M48 47L54 54M32 54V62M16 47L10 54M10 33H2M16 18L10 11","none",[[23,27,6],[41,26,7]],"M26 43C26 37 38 37 38 43C38 50 26 50 26 43Z","#1a1a1a",'<path d="M32 32C29 36 29 39 32 39C35 39 35 36 32 32Z" fill="#7fd6ff" stroke="#1a1a1a" stroke-width="1.800"/>',"M23 42C27 50 37 50 41 42"],
+ milk:["#fff","M16 22H48C52 26 53 31 53 38V54C53 58 50 61 46 61H18C14 61 11 58 11 54V38C11 31 12 26 16 22Z","M17 22V15H47V22ZM26 15C26 8 28 4 32 4C36 4 38 8 38 15Z","#ffb347",[[24,34,6],[41,33,5]],"M19 45L24 51L29 45L34 51L39 45L45 51","none",'<path d="M53 42H47M53 48H48M53 54H47" stroke="#1a1a1a" stroke-width="2"/>',"M20 45C25 54 38 54 43 45"],
+ yeti:["#a5e8f5","M7 20L13 16L18 20L24 16L30 20L36 16L42 20L48 16L56 20L60 27L56 34L60 41L56 47L58 55L50 58L42 55L35 59L28 55L21 59L14 55L6 57L8 47L4 41L8 34L4 27Z","M23 18V8H41V18","none",[[23,31,7],[42,30,5]],"M22 45H42","none",'<path d="M26 45V50H30V45M35 45V49H38V45" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>',"M21 43C26 52 38 52 43 43"],
+ other:["#ff9ec7","M32 20C49 20 58 34 55 48C53 61 11 61 9 48C6 34 15 20 32 20Z","M25 9C25 1 40 1 39 9C38 13 32 13 32 20","none",[[23,36,7],[42,38,4]],"M25 50C29 47 33 52 38 49","none","","M22 47C27 55 37 55 42 47"]};
+const happy=m=>[...m.slice(0,5),m[8]||"M20 42C26 52 38 52 44 42","none",m[0]==="#b6f36a"||m[0]==="#ffd23f"||m[0]==="#a5e8f5"?"":m[7]];
+// [key, monster's name, category] in menu order. Keys are stored with bills, so never rename a key.
+const CATS=[["mari","Big Chomp","Food & groceries"],["home","Leaky Larry","Home & utilities"],["bus","Beep Beep Blob","Transport"],["digi","Signal Slug","Phone & internet"],["brolly","Brolly Bat","Insurance"],["achoo","Achoo","Health"],["milk","Milk Gremlin","Kids & school"],["mama","Angbao Bun","Family money"],["ptptn","Pakcik Loan","Loans"],["trust","Swipey","Credit cards"],["dress","Thread Spider","Shopping & clothes"],["papa","Cake Goblin","Birthdays & gifts"],["cny","Tart Imp","Festivals"],["yeti","Suitcase Yeti","Fun & travel"],["other","Blobby Who","Other"]];
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const money=n=>"S$"+n.toLocaleString("en-SG",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -132,7 +148,7 @@ const okRate=r=>r>=2&&r<=5;
 const svg=m=>{const st='stroke="#1a1a1a" stroke-linecap="round" stroke-linejoin="round"';
  // the flap or fruit with a fill sits in front of the body; legs and horns sit behind
  const x=`<path d="${m[2]}" fill="${m[3]}" ${st} stroke-width="3"/>`,b=`<path d="${m[1]}" fill="${m[0]}" ${st} stroke-width="3"/>`;
- return `<svg viewBox="0 0 64 64" aria-hidden="true">${m[3]==="#ffd23f"?b+x:x+b}${m[4].map(([a,c,r])=>`<circle cx="${a}" cy="${c}" r="${r}" fill="#fff" ${st} stroke-width="2.5"/><circle cx="${a+r*.25}" cy="${c+r*.2}" r="${r*.45}" fill="#1a1a1a"/>`).join("")}<path class="mouth" d="${m[5]}" fill="${m[6]}" ${st} stroke-width="2.5"/></svg>`};
+ return `<svg viewBox="0 0 64 64" aria-hidden="true">${m[3]==="#ffd23f"?b+x:x+b}${m[4].map(([a,c,r])=>`<circle cx="${a}" cy="${c}" r="${r}" fill="#fff" ${st} stroke-width="2.5"/><circle cx="${a+r*.25}" cy="${c+r*.2}" r="${r*.45}" fill="#1a1a1a"/>`).join("")}<path class="mouth" d="${m[5]}" fill="${m[6]}" ${st} stroke-width="2.5"/>${m[7]||""}</svg>`};
 const ym=s=>s.split("-").map(Number);
 const add=(s,n)=>{const[y,m]=ym(s),d=new Date(y,m-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const mName=(s,o={month:"long",year:"numeric"})=>{const[y,m]=ym(s);return new Date(y,m-1,1).toLocaleDateString("en-SG",o)};
@@ -145,10 +161,10 @@ const isYM=s=>/^20\d\d-(0[1-9]|1[0-2])$/.test(s);
 // Turns any pasted or stored data into a safe, complete state. Throws if it isn't ours.
 function clean(d){
  if(!d||d.app!=="monster-bills"||!Array.isArray(d.bills)||!isYM(d.month))throw new Error("format");
- const ids=new Set();
+ const ids=new Set(),old=d.v!==2; // before v2 Big Chomp was drawn for a card bill; it now means food
  const bills=d.bills.slice(0,100).map(b=>{let id=/^[a-z0-9]{1,30}$/.test(b.id)?b.id:uid();if(ids.has(id))id=uid();ids.add(id);
-  return{id,name:str(b.name,60)||"Bill",amt:pos(b.amt),cur:b.cur==="MYR"?"MYR":"SGD",day:Number.isInteger(b.day)&&b.day>=1&&b.day<=31?b.day:null,how:str(b.how,80),m:Object.hasOwn(M,b.m)?b.m:"mari",rep:!!b.rep}});
- return{app:"monster-bills",month:d.month,limit:pos(d.limit),salary:pos(d.salary),
+  return{id,name:str(b.name,60)||"Bill",amt:pos(b.amt),cur:b.cur==="MYR"?"MYR":"SGD",day:Number.isInteger(b.day)&&b.day>=1&&b.day<=31?b.day:null,how:str(b.how,80),m:old&&b.m==="mari"&&/card/i.test(b.name)?"trust":Object.hasOwn(M,b.m)?b.m:"other",rep:!!b.rep}});
+ return{app:"monster-bills",v:2,month:d.month,limit:pos(d.limit),salary:pos(d.salary),
   outs:(Array.isArray(d.outs)?d.outs:[]).slice(0,10).map(o=>({name:str(o.name,30),amt:pos(o.amt)})),
   rate:okRate(d.rate)?d.rate:null,bills,paid:Object.fromEntries([...ids].filter(i=>d.paid&&d.paid[i]===true).map(i=>[i,true])),
   later:(Array.isArray(d.later)?d.later:[]).filter(l=>/^20\d\d-\d\d-\d\d$/.test(l.date)&&isYM(l.from)).slice(0,30).map(l=>({name:str(l.name,60),note:str(l.note,120),date:l.date,amt:pos(l.amt),from:l.from})),
@@ -167,7 +183,7 @@ function render(){
   const v=sgd(b),done=!!S.paid[b.id],m=M[b.m],e=el("button","bill"+(b.day?"":" tbc"));
   total+=v;if(!done){left+=v;cnt++}
   e.type="button";e.dataset.id=b.id;if(!editing)e.setAttribute("aria-pressed",done);
-  e.innerHTML=svg(done?[...m.slice(0,5),"M20 42C26 52 38 52 44 42","none"]:m);
+  e.innerHTML=svg(done?happy(m):m);
   const mid=el("span"),d=el("small","",b.day?due(b).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})+" ":"No date yet");
   if(b.day&&!done){const k=Math.round((due(b)-today)/864e5);if(k<=3)d.append(el("span","tag"+(k<0?" late":""),k<0?"Overdue":k===0?"Today":k===1?"Tomorrow":"In "+k+" days"))}
   mid.append(el("b","",b.name),d,el("small","",b.how));
@@ -206,13 +222,19 @@ $("empty").onclick=()=>{if(S)return show();const n=new Date();S=clean({app:"mons
 $("list").onclick=e=>{const b=e.target.closest(".bill");if(!b)return;const id=b.dataset.id;if(editing)return openBill(id);if(S.paid[id])delete S.paid[id];else S.paid[id]=true;save();render()};
 $("rate").oninput=()=>{const t=$("rate").value.trim(),v=num(t);if(t===""||okRate(v)){S.rate=t===""?null:v;save();render()}note()};
 $("edit").onclick=()=>{editing=!editing;render()};
-$("bM").append(...Object.entries(NAMES).map(([k,v])=>{const o=el("option","",v);o.value=k;return o}));
-function openBill(id){cur=id;const b=S.bills.find(x=>x.id===id)||{name:"",amt:"",cur:"SGD",day:null,how:"",m:Object.keys(M)[S.bills.length%8],rep:true};
- $("dT").textContent=id?"Change this bill":"Add a bill";$("bN").value=b.name;$("bA").value=b.amt;$("bC").value=b.cur;$("bD").value=b.day??"";$("bM").value=b.m;$("bH").value=b.how;$("bR").checked=b.rep;$("bE").textContent="";$("bK").hidden=!id;$("bK").textContent="Delete";$("dBill").showModal()}
+let pick="other";
+const face=(k,tail)=>{const c=CATS.find(x=>x[0]===k),w=el("span","",c[2]);w.append(el("small","",c[1]));const f=document.createDocumentFragment(),h=el("span");h.innerHTML=svg(M[k]);f.append(h.firstChild,w);if(tail)f.append(el("i","",tail));return f};
+const setPick=k=>{pick=k;$("bM").replaceChildren(face(k,"Change"));for(const b of $("mG").children)b.setAttribute("aria-pressed",b.dataset.k===k)};
+const openGrid=o=>{$("mG").hidden=!o;$("bM").setAttribute("aria-expanded",o)};
+$("mG").append(...CATS.map(([k])=>{const b=el("button");b.type="button";b.dataset.k=k;b.append(face(k));return b}));
+$("mG").onclick=e=>{const b=e.target.closest("button");if(b){setPick(b.dataset.k);openGrid(false);$("bM").focus()}};
+$("bM").onclick=()=>openGrid($("mG").hidden);
+function openBill(id){cur=id;const b=S.bills.find(x=>x.id===id)||{name:"",amt:"",cur:"SGD",day:null,how:"",m:"other",rep:true};
+ $("dT").textContent=id?"Change this bill":"Add a bill";$("bN").value=b.name;$("bA").value=b.amt;$("bC").value=b.cur;$("bD").value=b.day??"";setPick(b.m);openGrid(false);$("bH").value=b.how;$("bR").checked=b.rep;$("bE").textContent="";$("bK").hidden=!id;$("bK").textContent="Delete";$("dBill").showModal()}
 $("add").onclick=()=>openBill(null);$("bX").onclick=()=>$("dBill").close();
 $("fB").onsubmit=e=>{e.preventDefault();const name=$("bN").value.trim(),a=$("bA").value.trim(),amt=a===""?0:num(a),d=$("bD").value.trim(),day=d===""?null:Number(d);
  if(!name)return $("bE").textContent="Give the bill a name.";if(!(amt>=0))return $("bE").textContent="Type the amount as a number, like 45.49.";if(day!==null&&!(Number.isInteger(day)&&day>=1&&day<=31))return $("bE").textContent="Day must be 1 to 31, or empty.";
- const b={id:cur||uid(),name,amt,cur:$("bC").value,day,how:$("bH").value.trim(),m:$("bM").value,rep:$("bR").checked},i=S.bills.findIndex(x=>x.id===cur);
+ const b={id:cur||uid(),name,amt,cur:$("bC").value,day,how:$("bH").value.trim(),m:pick,rep:$("bR").checked},i=S.bills.findIndex(x=>x.id===cur);
  if(i<0)S.bills.push(b);else S.bills[i]=b;save();$("dBill").close();render()};
 $("bK").onclick=()=>{if($("bK").textContent==="Delete")return $("bK").textContent="Tap again to delete";S.bills=S.bills.filter(b=>b.id!==cur);delete S.paid[cur];save();$("dBill").close();render()};
 $("nums").onclick=()=>{$("nE").textContent="";$("nF").replaceChildren(...[["My limit",S.limit],["Salary",S.salary],...S.outs.map(o=>[o.name,o.amt])].map(([l,v])=>{const w=el("label","",l),i=el("input");i.inputMode="decimal";i.value=v;w.append(i);return w}));$("dNum").showModal()};
