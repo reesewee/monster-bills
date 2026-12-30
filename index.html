@@ -64,6 +64,8 @@ ol{padding-left:22px;margin:8px 0 0;display:grid;gap:8px}
 @media(max-width:379px){h1{font-size:36px}.cat .hd{grid-template-columns:64px minmax(0,1fr) auto}.cat .hd img{width:64px;height:64px}.cat .nm{font-size:18px}}
 
 .cat .hd[aria-expanded=false]{grid-template-columns:56px minmax(0,1fr) auto}.cat .hd[aria-expanded=false] img{width:56px;height:56px;border-radius:12px}
+.mrow{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center}.mrow img{width:84px;height:84px;border-radius:16px;border:2.5px solid #1a1a1a}.mrow div{display:grid;gap:6px}.f .mrow input{height:44px;margin:0;padding:0 10px}.f .mrow input:first-child{font-weight:800}#oT{outline:0}
+.stick{position:sticky;bottom:-18px;background:#fff;padding:12px 18px 18px;margin:0 -18px -18px;border-top:3px solid #1a1a1a}
 .billsTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 [hidden]{display:none!important}
 .btn{font:800 16px 'DM Sans',system-ui,sans-serif;min-height:48px;padding:0 16px;border:3px solid #1a1a1a;border-radius:14px;background:#ffd23f;color:#1a1a1a;cursor:pointer;touch-action:manipulation}
@@ -108,7 +110,8 @@ textarea{width:100%;height:130px;font:14px/1.4 ui-monospace,Menlo,monospace;font
  <p class="sm" id="rateNote" style="margin-top:8px" aria-live="polite"></p></section>
 <section class="figs"><div class="card grape"><span class="fat" id="fBills"></span>Bills this month</div><div class="card tom"><span class="fat" id="fGap"></span><span id="fGapL"></span></div><div class="card"><span class="fat" id="fLeft"></span><span id="fLeftL"></span></div></section>
 <section class="card stack"><div class="billsTop"><h2>Bills · 账单</h2><button class="btn" id="add" type="button">Add a bill</button></div><p class="sm" id="hint"></p><p class="err sm" id="saveErr" role="alert"></p>
- <div class="stack" id="list"></div></section>
+ <div class="stack" id="list"></div>
+ <button class="btn w" id="mons" type="button">Edit monsters</button></section>
 <section class="card grape stack"><h2>Does my salary cover it?</h2><div class="stack" id="flow"></div><p id="verdict" style="font-size:18px;font-weight:800"></p><button class="btn w" id="nums" type="button">Change my numbers</button></section>
 <section class="card stack" id="laterBox"><h2>Big ones later</h2><div class="stack" id="later"></div></section>
 <section class="card stack"><h2>Month and backup</h2><p class="sm">Only this device has your bills. Copy a backup after big changes and keep it somewhere private.</p>
@@ -124,9 +127,8 @@ textarea{width:100%;height:130px;font:14px/1.4 ui-monospace,Menlo,monospace;font
  <label class="chk"><input type="checkbox" id="bR">Comes every month</label>
  <p class="err sm" id="bE" role="alert"></p>
  <div class="btns"><button class="btn" id="bS">Save</button><button class="btn w" id="bX" type="button">Cancel</button><button class="btn red" id="bK" type="button">Delete</button></div></form></dialog>
-<dialog id="dCat" aria-labelledby="cT"><form class="f" id="fC" method="dialog"><h2 id="cT">Rename this category</h2><div class="pick" id="cF" style="cursor:default"></div>
- <label>Category name<input id="cN" maxlength="30" autocomplete="off"></label><p class="sm" id="cO"></p>
- <div class="btns"><button class="btn">Save</button><button class="btn w" id="cX" type="button">Cancel</button></div></form></dialog>
+<dialog id="dMon" aria-labelledby="oT"><form class="f" id="fO" method="dialog"><h2 id="oT" tabindex="-1" autofocus>Edit monsters</h2><p class="sm">The top box is the monster's name. The bottom box is its category. Empty a box to get the original name back.</p>
+ <div class="f" id="oF"></div><div class="btns stick"><button class="btn">Save</button><button class="btn w" id="oX" type="button">Cancel</button></div></form></dialog>
 <dialog id="dNum" aria-labelledby="nT"><form class="f" id="fN" method="dialog"><h2 id="nT">My numbers (S$)</h2><div class="f" id="nF"></div><p class="err sm" id="nE" role="alert"></p><div class="btns"><button class="btn">Save</button><button class="btn w" id="nX" type="button">Cancel</button></div></form></dialog>
 <script>
 {
@@ -145,12 +147,14 @@ const ym=s=>s.split("-").map(Number);
 const add=(s,n)=>{const[y,m]=ym(s),d=new Date(y,m-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const mName=(s,o={month:"long",year:"numeric"})=>{const[y,m]=ym(s);return new Date(y,m-1,1).toLocaleDateString("en-SG",o)};
 const due=b=>{const[y,m]=ym(S.month);return new Date(y,m-1,Math.min(b.day,new Date(y,m,0).getDate()))};
-const pen=(kind,v,label)=>{const e=el("button","pen");e.type="button";e.dataset[kind]=v;e.setAttribute("aria-label",label);e.append(el("span","","✎"));return e};
+const pen=(id,label)=>{const e=el("button","pen");e.type="button";e.dataset.edit=id;e.setAttribute("aria-label",label);e.append(el("span","","✎"));return e};
 const uid=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const pos=(v,d=0)=>Number.isFinite(v)&&v>=0?v:d;
 const str=(v,n)=>String(v??"").slice(0,n);
 const isYM=s=>/^20\d\d-(0[1-9]|1[0-2])$/.test(s);
 
+// Their own names for categories or monsters, by key.
+const own=(o,n)=>Object.fromEntries(CATS.map(c=>[c[0],str(o?.[c[0]],n).trim()]).filter(x=>x[1]));
 // Turns any pasted or stored data into a safe, complete state. Throws if it isn't ours.
 function clean(d){
  if(!d||d.app!=="monster-bills"||!Array.isArray(d.bills)||!isYM(d.month))throw new Error("format");
@@ -161,10 +165,10 @@ function clean(d){
   outs:(Array.isArray(d.outs)?d.outs:[]).slice(0,10).map(o=>({name:str(o.name,30),amt:pos(o.amt)})),
   rate:okRate(d.rate)?d.rate:null,bills,paid:Object.fromEntries([...ids].filter(i=>d.paid&&d.paid[i]===true).map(i=>[i,true])),
   later:(Array.isArray(d.later)?d.later:[]).filter(l=>/^20\d\d-\d\d-\d\d$/.test(l.date)&&isYM(l.from)).slice(0,30).map(l=>({name:str(l.name,60),note:str(l.note,120),date:l.date,amt:pos(l.amt),from:l.from})),
-  names:Object.fromEntries(CATS.map(c=>[c[0],str(d.names?.[c[0]],30).trim()]).filter(x=>x[1])),
+  names:own(d.names,30),mons:own(d.mons,24),
   note:str(d.note,300),backup:/^[\w.-]{1,39}\/[\w.-]{1,100}$/.test(d.backup||"")?d.backup:""};
 }
-const catName=k=>S?.names[k]||CATS.find(c=>c[0]===k)[2]; // their own name, or the original one
+const catName=k=>S?.names[k]||CATS.find(c=>c[0]===k)[2],monName=k=>S?.mons[k]||CATS.find(c=>c[0]===k)[1]; // their own name, or the original one
 let S=null,cur=null,hop=null;
 const opened=new Set(); // fully paid groups the person has open; the rest stay folded
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("saveErr").textContent=""}catch(e){$("saveErr").textContent="This device won't let me save. Your changes will be lost when you close me."}}
@@ -172,7 +176,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("saveErr").tex
 function render(){
  const own=okRate(S.rate),r=own?S.rate:EST,sgd=b=>b.cur==="MYR"?b.amt/r:b.amt;
  const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
- const at=Object.entries(document.activeElement?.dataset||{}).find(x=>["id","edit","cat","fold"].includes(x[0]));
+ const at=Object.entries(document.activeElement?.dataset||{}).find(x=>["id","edit","fold"].includes(x[0]));
  $("month").textContent=mName(S.month);
  let total=0,left=0,cnt=0;
  const groups=new Map(),mark=b=>b.cur==="MYR"&&!own?"~":"";
@@ -185,16 +189,16 @@ function render(){
   if(b.day&&!done){const k=Math.round((due(b)-today)/864e5);if(k<=3)d.append(el("span","tag"+(k<0?" late":""),k<0?"Overdue":k===0?"Today":k===1?"Tomorrow":"In "+k+" days"))}
   mid.append(el("b","",b.name),d,el("small","",b.how));
   const a=el("span","a");a.append(el("span","",b.amt?mark(b)+money(v):"Not set"));if(b.cur==="MYR")a.append(el("small","","RM"+b.amt.toFixed(2)));
-  e.append(el("span","t",done?"✓":""),mid,a);w.append(e,pen("edit",b.id,"Edit "+b.name));return w};
- const cards=[...groups].map(([k,bs])=>{const c=CATS.find(x=>x[0]===k),p=bs.filter(b=>S.paid[b.id]).length,all=p===bs.length,box=el("section","cat"+(hop===k&&all?" hop":"")),fold=all,shut=fold&&!opened.has(k),h=el(fold?"button":"div","hd"),top=el("div","top"),t=el("span");
+  e.append(el("span","t",done?"✓":""),mid,a);w.append(e,pen(b.id,"Edit "+b.name));return w};
+ const cards=[...groups].map(([k,bs])=>{const p=bs.filter(b=>S.paid[b.id]).length,all=p===bs.length,box=el("section","cat"+(hop===k&&all?" hop":"")),fold=all,shut=fold&&!opened.has(k),h=el(fold?"button":"div","hd"),top=el("div","top"),t=el("span");
   if(fold){h.type="button";h.dataset.fold=k;h.setAttribute("aria-expanded",!shut)}
   top.style.background=TINT[k];new Image().src=`m/${k}-happy.webp`;
-  t.append(el("span","nm",c[1]),el("small","",catName(k)));
+  t.append(el("span","nm",monName(k)),el("small","",catName(k)));
   const sum=bs.reduce((s,b)=>s+sgd(b),0);h.append(pic(k,all),t);
   const amt=sum?(bs.some(mark)?"~":"")+money(sum):"";
   if(shut){const m=el("span","sum",amt);m.append(el("small","","Paid ✓"));h.append(m)}else{t.style.gridColumn="2/-1"; // one bill already shows its own amount
    if(bs.length>1)t.append(el("small","tot",(amt?amt+" · ":"")+(all?"Paid ✓":`${p} of ${bs.length} paid`)))}
-  top.append(h);if(!shut)top.append(pen("cat",k,"Rename category "+catName(k)));
+  top.append(h);
   box.dataset.k=k;const rows=bs.map(row);box.append(top,...shut?[]:rows);return box});
  hop=null;$("list").replaceChildren(...cards);
  if(at)[...$("list").querySelectorAll("button")].find(e=>e.dataset[at[0]]===at[1])?.focus({preventScroll:true});
@@ -226,13 +230,13 @@ $("here").onclick=()=>{$("install").hidden=true;$("setup").hidden=false};
 $("load").onclick=()=>{const t=$("code").value,i=t.indexOf("{"),j=t.lastIndexOf("}");
  try{S=clean(JSON.parse(t.slice(i,j+1).replace(/[\u201c\u201d]/g,'"')));save();show();scrollTo(0,0)}catch(e){$("codeErr").textContent="That isn't a full setup code. Copy all of it, from the first { to the last }."}};
 $("empty").onclick=()=>{if(S)return show();const n=new Date();S=clean({app:"monster-bills",month:n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0"),bills:[],outs:[{name:"Savings",amt:0}]});save();show()};
-$("list").onclick=e=>{const h=e.target.closest("[data-fold]");if(h){const k=h.dataset.fold;if(!opened.delete(k))opened.add(k);return render()}const c=e.target.closest("[data-cat]");if(c)return openCat(c.dataset.cat);const x=e.target.closest("[data-edit]");if(x)return openBill(x.dataset.edit);const b=e.target.closest(".tk");if(!b)return;const id=b.dataset.id;if(S.paid[id])delete S.paid[id];else{S.paid[id]=true;const k=hop=S.bills.find(x=>x.id===id).m;
+$("list").onclick=e=>{const h=e.target.closest("[data-fold]");if(h){const k=h.dataset.fold;if(!opened.delete(k))opened.add(k);return render()}const x=e.target.closest("[data-edit]");if(x)return openBill(x.dataset.edit);const b=e.target.closest(".tk");if(!b)return;const id=b.dataset.id;if(S.paid[id])delete S.paid[id];else{S.paid[id]=true;const k=hop=S.bills.find(x=>x.id===id).m;
  // let the laugh show for a moment before a finished group folds
  if(S.bills.every(x=>x.m!==k||S.paid[x.id])){opened.add(k);setTimeout(()=>{if(opened.delete(k))render()},1400)}}save();render()};
 $("rate").oninput=()=>{const t=$("rate").value.trim(),v=num(t);if(t===""||okRate(v)){S.rate=t===""?null:v;save();render()}note()};
 
 let pick="other";
-const face=(k,tail)=>{const c=CATS.find(x=>x[0]===k),w=el("span","",catName(k));w.append(el("small","",c[1]));const f=document.createDocumentFragment();f.append(pic(k),w);if(tail)f.append(el("i","",tail));return f};
+const face=(k,tail)=>{const w=el("span","",catName(k));w.append(el("small","",monName(k)));const f=document.createDocumentFragment();f.append(pic(k),w);if(tail)f.append(el("i","",tail));return f};
 const setPick=k=>{pick=k;$("bM").replaceChildren(face(k,"Change"));for(const b of $("mG").children)b.setAttribute("aria-pressed",b.dataset.k===k)};
 const openGrid=o=>{$("mG").hidden=!o;$("bM").setAttribute("aria-expanded",o)};
 const fillGrid=()=>$("mG").replaceChildren(...CATS.map(([k])=>{const b=el("button");b.type="button";b.dataset.k=k;b.append(face(k));return b}));
@@ -246,10 +250,10 @@ $("fB").onsubmit=e=>{e.preventDefault();const name=$("bN").value.trim(),a=$("bA"
  const b={id:cur||uid(),name,amt,cur:$("bC").value,day,how:$("bH").value.trim(),m:pick,rep:$("bR").checked},i=S.bills.findIndex(x=>x.id===cur);
  if(i<0)S.bills.push(b);else S.bills[i]=b;save();$("dBill").close();render()};
 $("bK").onclick=()=>{if($("bK").textContent==="Delete")return $("bK").textContent="Tap again to delete";S.bills=S.bills.filter(b=>b.id!==cur);delete S.paid[cur];save();$("dBill").close();render()};
-let curCat=null;
-function openCat(k){curCat=k;const c=CATS.find(x=>x[0]===k);$("cF").replaceChildren(face(k));$("cN").value=catName(k);$("cO").textContent=`Leave it empty to go back to "${c[2]}". ${c[1]} keeps its name.`;$("dCat").showModal()}
-$("cX").onclick=()=>$("dCat").close();
-$("fC").onsubmit=e=>{e.preventDefault();const v=$("cN").value.trim();if(v&&v!==CATS.find(x=>x[0]===curCat)[2])S.names[curCat]=v;else delete S.names[curCat];save();$("dCat").close();render()};
+$("mons").onclick=()=>{$("oF").replaceChildren(...CATS.map(([k,m,c])=>{const w=el("div","mrow"),box=(kind,v,ph,n,label)=>{const i=el("input");i.dataset[kind]=k;i.value=v;i.placeholder=ph;i.maxLength=n;i.autocomplete="off";i.setAttribute("aria-label",label+" for "+m);return i},t=el("div");
+ t.append(box("mon",monName(k),m,24,"Monster name"),box("cat",catName(k),c,30,"Category name"));w.append(pic(k),t);return w}));$("dMon").showModal();$("dMon").scrollTop=0};
+$("oX").onclick=()=>$("dMon").close();
+$("fO").onsubmit=e=>{e.preventDefault();S.mons={};S.names={};for(const[k,m,c]of CATS){const g=x=>$("oF").querySelector(`[data-${x}=${k}]`).value.trim(),a=g("mon"),b=g("cat");if(a&&a!==m)S.mons[k]=a;if(b&&b!==c)S.names[k]=b}save();$("dMon").close();render()};
 $("nums").onclick=()=>{$("nE").textContent="";$("nF").replaceChildren(...[["My limit",S.limit],["Salary",S.salary],...S.outs.map(o=>[o.name,o.amt])].map(([l,v])=>{const w=el("label","",l),i=el("input");i.inputMode="decimal";i.value=v;w.append(i);return w}));$("dNum").showModal()};
 $("nX").onclick=()=>$("dNum").close();
 $("fN").onsubmit=e=>{e.preventDefault();const v=[...$("nF").querySelectorAll("input")].map(i=>num(i.value));if(v.some(x=>!(x>=0)))return $("nE").textContent="Every box needs a number.";[S.limit,S.salary]=v;S.outs.forEach((o,i)=>o.amt=v[i+2]);save();$("dNum").close();render()};
