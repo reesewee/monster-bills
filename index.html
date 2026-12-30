@@ -38,7 +38,7 @@ input::placeholder{color:#767676;font-weight:600}
 .cat>.hd{width:100%;display:grid;align-items:center;color:inherit;font:inherit;text-align:left;border:0;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;padding:8px 12px 8px 8px;border-bottom:3px solid #1a1a1a}
 .cat>.hd img{width:84px;height:84px;display:block;border-radius:16px;border:2.5px solid #1a1a1a}.cat>button.hd{cursor:pointer;touch-action:manipulation}.cat>.hd:focus-visible{outline-offset:-4px}.cat>.hd:last-child{border-bottom:0}.cat.hop>.hd img{animation:hop .45s ease-out}@keyframes hop{40%{transform:translateY(-8px) rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.cat>.hd img{animation:none!important}}
 .cat .nm{display:block;font:400 21px/1.1 'Bagel Fat One','ZCOOL KuaiLe',system-ui,sans-serif;margin:0}
-.cat .hd small{display:block;font-size:13px;font-weight:600;line-height:1.3;margin-top:2px}.cat .hd .sum{text-align:right;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.cat .hd small{display:block;font-size:13px;font-weight:600;line-height:1.3;margin-top:2px}.cat .hd .ren{font-weight:800;text-decoration:underline}.cat .hd .sum{text-align:right;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
 .bill{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:10px 12px;border:0;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
 .bill+.bill{border-top:2px dashed #1a1a1a}.bill[aria-pressed=true]{background:#e4f9c9}.bill:focus-visible{outline-offset:-4px}
 .bill small{display:block;font-size:13px;color:#4a4a4a}
@@ -121,6 +121,9 @@ textarea{width:100%;height:130px;font:14px/1.4 ui-monospace,Menlo,monospace;font
  <label class="chk"><input type="checkbox" id="bR">Comes every month</label>
  <p class="err sm" id="bE" role="alert"></p>
  <div class="btns"><button class="btn" id="bS">Save</button><button class="btn w" id="bX" type="button">Cancel</button><button class="btn red" id="bK" type="button">Delete</button></div></form></dialog>
+<dialog id="dCat" aria-labelledby="cT"><form class="f" id="fC" method="dialog"><h2 id="cT">Rename this category</h2><div class="pick" id="cF" style="cursor:default"></div>
+ <label>Category name<input id="cN" maxlength="30" autocomplete="off"></label><p class="sm" id="cO"></p>
+ <div class="btns"><button class="btn">Save</button><button class="btn w" id="cX" type="button">Cancel</button></div></form></dialog>
 <dialog id="dNum" aria-labelledby="nT"><form class="f" id="fN" method="dialog"><h2 id="nT">My numbers (S$)</h2><div class="f" id="nF"></div><p class="err sm" id="nE" role="alert"></p><div class="btns"><button class="btn">Save</button><button class="btn w" id="nX" type="button">Cancel</button></div></form></dialog>
 <script>
 {
@@ -154,8 +157,10 @@ function clean(d){
   outs:(Array.isArray(d.outs)?d.outs:[]).slice(0,10).map(o=>({name:str(o.name,30),amt:pos(o.amt)})),
   rate:okRate(d.rate)?d.rate:null,bills,paid:Object.fromEntries([...ids].filter(i=>d.paid&&d.paid[i]===true).map(i=>[i,true])),
   later:(Array.isArray(d.later)?d.later:[]).filter(l=>/^20\d\d-\d\d-\d\d$/.test(l.date)&&isYM(l.from)).slice(0,30).map(l=>({name:str(l.name,60),note:str(l.note,120),date:l.date,amt:pos(l.amt),from:l.from})),
+  names:Object.fromEntries(CATS.map(c=>[c[0],str(d.names?.[c[0]],30).trim()]).filter(x=>x[1])),
   note:str(d.note,300),backup:/^[\w.-]{1,39}\/[\w.-]{1,100}$/.test(d.backup||"")?d.backup:""};
 }
+const catName=k=>S?.names[k]||CATS.find(c=>c[0]===k)[2]; // their own name, or the original one
 let S=null,editing=false,cur=null,hop=null;
 const opened=new Set(); // fully paid groups the person has open; the rest stay folded
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("saveErr").textContent=""}catch(e){$("saveErr").textContent="This device won't let me save. Your changes will be lost when you close me."}}
@@ -178,10 +183,11 @@ function render(){
   mid.append(el("b","",b.name),d,el("small","",b.how));
   const a=el("span","a");a.append(el("span","",b.amt?mark(b)+money(v):"Not set"));if(b.cur==="MYR")a.append(el("small","","RM"+b.amt.toFixed(2)));
   e.append(mid,a,el("span","t",editing?"✎":done?"✓":""));return e};
- const cards=[...groups].map(([k,bs])=>{const c=CATS.find(x=>x[0]===k),p=bs.filter(b=>S.paid[b.id]).length,all=p===bs.length,box=el("section","cat"+(hop===k&&all?" hop":"")),fold=all&&!editing,shut=fold&&!opened.has(k),h=el(fold?"button":"div","hd"),t=el("span");
+ const cards=[...groups].map(([k,bs])=>{const c=CATS.find(x=>x[0]===k),p=bs.filter(b=>S.paid[b.id]).length,all=p===bs.length,box=el("section","cat"+(hop===k&&all?" hop":"")),fold=all&&!editing,shut=fold&&!opened.has(k),h=el(fold||editing?"button":"div","hd"),t=el("span");
   if(fold){h.type="button";h.dataset.fold=k;h.setAttribute("aria-expanded",!shut)}
+  if(editing){h.type="button";h.dataset.cat=k}
   h.style.background=TINT[k];new Image().src=`m/${k}-happy.webp`;
-  t.append(el("span","nm",c[1]),el("small","",c[2]));
+  t.append(el("span","nm",c[1]),el("small","",catName(k)));if(editing)t.append(el("small","ren","✎ Rename"));
   const sum=bs.reduce((s,b)=>s+sgd(b),0);h.append(pic(k,all),t);
   if(bs.length>1||shut){const m=el("span","sum",sum?(bs.some(mark)?"~":"")+money(sum):"");m.append(el("small","",all?"Paid ✓":`${p} of ${bs.length} paid`));h.append(m)}else t.style.gridColumn="2/-1"; // one bill already shows its own amount
   box.dataset.k=k;const rows=bs.map(row);box.append(h,...shut?[]:rows);return box});
@@ -190,7 +196,7 @@ function render(){
  if(focus)[...$("list").querySelectorAll(".bill")].find(e=>e.dataset.id===focus)?.focus({preventScroll:true});
  if(!cards.length)$("list").append(el("p","dash","No bills yet. Add your first one."));
  if(S.note)$("list").append(el("p","dash",S.note));
- $("hint").textContent=editing?"Tap a bill to change it.":"Tap a bill when it's paid. A paid group folds up. Tap its monster to open it.";
+ $("hint").textContent=editing?"Tap a bill to change it or move it to another category. Tap a monster to rename its category.":"Tap a bill when it's paid. A paid group folds up. Tap its monster to open it.";
  $("edit").textContent=editing?"Done editing":"Edit bills";
  const gap=total-S.limit;
  $("fBills").textContent=round(total);$("fGap").textContent=round(Math.abs(gap));$("fGapL").textContent=gap>0?"Over my limit":"Under my limit";
@@ -216,26 +222,30 @@ $("here").onclick=()=>{$("install").hidden=true;$("setup").hidden=false};
 $("load").onclick=()=>{const t=$("code").value,i=t.indexOf("{"),j=t.lastIndexOf("}");
  try{S=clean(JSON.parse(t.slice(i,j+1).replace(/[\u201c\u201d]/g,'"')));save();show();scrollTo(0,0)}catch(e){$("codeErr").textContent="That isn't a full setup code. Copy all of it, from the first { to the last }."}};
 $("empty").onclick=()=>{if(S)return show();const n=new Date();S=clean({app:"monster-bills",month:n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0"),bills:[],outs:[{name:"Savings",amt:0}]});save();show()};
-$("list").onclick=e=>{const h=e.target.closest("[data-fold]");if(h){const k=h.dataset.fold;if(!opened.delete(k))opened.add(k);return render()}const b=e.target.closest(".bill");if(!b)return;const id=b.dataset.id;if(editing)return openBill(id);if(S.paid[id])delete S.paid[id];else{S.paid[id]=true;const k=hop=S.bills.find(x=>x.id===id).m;
+$("list").onclick=e=>{const h=e.target.closest("[data-fold]");if(h){const k=h.dataset.fold;if(!opened.delete(k))opened.add(k);return render()}const c=e.target.closest("[data-cat]");if(c)return openCat(c.dataset.cat);const b=e.target.closest(".bill");if(!b)return;const id=b.dataset.id;if(editing)return openBill(id);if(S.paid[id])delete S.paid[id];else{S.paid[id]=true;const k=hop=S.bills.find(x=>x.id===id).m;
  // let the laugh show for a moment before a finished group folds
  if(S.bills.every(x=>x.m!==k||S.paid[x.id])){opened.add(k);setTimeout(()=>{if(opened.delete(k))render()},1400)}}save();render()};
 $("rate").oninput=()=>{const t=$("rate").value.trim(),v=num(t);if(t===""||okRate(v)){S.rate=t===""?null:v;save();render()}note()};
 $("edit").onclick=()=>{editing=!editing;render()};
 let pick="other";
-const face=(k,tail)=>{const c=CATS.find(x=>x[0]===k),w=el("span","",c[2]);w.append(el("small","",c[1]));const f=document.createDocumentFragment();f.append(pic(k),w);if(tail)f.append(el("i","",tail));return f};
+const face=(k,tail)=>{const c=CATS.find(x=>x[0]===k),w=el("span","",catName(k));w.append(el("small","",c[1]));const f=document.createDocumentFragment();f.append(pic(k),w);if(tail)f.append(el("i","",tail));return f};
 const setPick=k=>{pick=k;$("bM").replaceChildren(face(k,"Change"));for(const b of $("mG").children)b.setAttribute("aria-pressed",b.dataset.k===k)};
 const openGrid=o=>{$("mG").hidden=!o;$("bM").setAttribute("aria-expanded",o)};
-$("mG").append(...CATS.map(([k])=>{const b=el("button");b.type="button";b.dataset.k=k;b.append(face(k));return b}));
+const fillGrid=()=>$("mG").replaceChildren(...CATS.map(([k])=>{const b=el("button");b.type="button";b.dataset.k=k;b.append(face(k));return b}));
 $("mG").onclick=e=>{const b=e.target.closest("button");if(b){setPick(b.dataset.k);openGrid(false);$("bM").focus()}};
 $("bM").onclick=()=>openGrid($("mG").hidden);
 function openBill(id){cur=id;const b=S.bills.find(x=>x.id===id)||{name:"",amt:"",cur:"SGD",day:null,how:"",m:"other",rep:true};
- $("dT").textContent=id?"Change this bill":"Add a bill";$("bN").value=b.name;$("bA").value=b.amt;$("bC").value=b.cur;$("bD").value=b.day??"";setPick(b.m);openGrid(false);$("bH").value=b.how;$("bR").checked=b.rep;$("bE").textContent="";$("bK").hidden=!id;$("bK").textContent="Delete";$("dBill").showModal()}
+ $("dT").textContent=id?"Change this bill":"Add a bill";$("bN").value=b.name;$("bA").value=b.amt;$("bC").value=b.cur;$("bD").value=b.day??"";fillGrid();setPick(b.m);openGrid(false);$("bH").value=b.how;$("bR").checked=b.rep;$("bE").textContent="";$("bK").hidden=!id;$("bK").textContent="Delete";$("dBill").showModal()}
 $("add").onclick=()=>openBill(null);$("bX").onclick=()=>$("dBill").close();
 $("fB").onsubmit=e=>{e.preventDefault();const name=$("bN").value.trim(),a=$("bA").value.trim(),amt=a===""?0:num(a),d=$("bD").value.trim(),day=d===""?null:Number(d);
  if(!name)return $("bE").textContent="Give the bill a name.";if(!(amt>=0))return $("bE").textContent="Type the amount as a number, like 45.49.";if(day!==null&&!(Number.isInteger(day)&&day>=1&&day<=31))return $("bE").textContent="Day must be 1 to 31, or empty.";
  const b={id:cur||uid(),name,amt,cur:$("bC").value,day,how:$("bH").value.trim(),m:pick,rep:$("bR").checked},i=S.bills.findIndex(x=>x.id===cur);
  if(i<0)S.bills.push(b);else S.bills[i]=b;save();$("dBill").close();render()};
 $("bK").onclick=()=>{if($("bK").textContent==="Delete")return $("bK").textContent="Tap again to delete";S.bills=S.bills.filter(b=>b.id!==cur);delete S.paid[cur];save();$("dBill").close();render()};
+let curCat=null;
+function openCat(k){curCat=k;const c=CATS.find(x=>x[0]===k);$("cF").replaceChildren(face(k));$("cN").value=catName(k);$("cO").textContent=`Leave it empty to go back to "${c[2]}". ${c[1]} keeps its name.`;$("dCat").showModal()}
+$("cX").onclick=()=>$("dCat").close();
+$("fC").onsubmit=e=>{e.preventDefault();const v=$("cN").value.trim();if(v&&v!==CATS.find(x=>x[0]===curCat)[2])S.names[curCat]=v;else delete S.names[curCat];save();$("dCat").close();render()};
 $("nums").onclick=()=>{$("nE").textContent="";$("nF").replaceChildren(...[["My limit",S.limit],["Salary",S.salary],...S.outs.map(o=>[o.name,o.amt])].map(([l,v])=>{const w=el("label","",l),i=el("input");i.inputMode="decimal";i.value=v;w.append(i);return w}));$("dNum").showModal()};
 $("nX").onclick=()=>$("dNum").close();
 $("fN").onsubmit=e=>{e.preventDefault();const v=[...$("nF").querySelectorAll("input")].map(i=>num(i.value));if(v.some(x=>!(x>=0)))return $("nE").textContent="Every box needs a number.";[S.limit,S.salary]=v;S.outs.forEach((o,i)=>o.amt=v[i+2]);save();$("dNum").close();render()};
