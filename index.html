@@ -35,9 +35,9 @@ input::placeholder{color:#767676;font-weight:600}
 :focus-visible{outline:4px solid #6b4eff;outline-offset:3px}
 .sm{font-size:14px}
 .cat{border:3px solid #1a1a1a;border-radius:20px;overflow:hidden;background:#fff}
-.cat .hd{width:100%;display:grid;align-items:center;color:inherit;font:inherit;text-align:left;border:0;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;padding:8px 12px 8px 8px;background:none}
+.cat .hd{width:100%;display:grid;align-items:center;color:inherit;font:inherit;text-align:left;border:0;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:8px 12px 8px 8px;background:none}
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.top:not(:last-child){border-bottom:3px solid #1a1a1a}
-.cat .hd img{width:84px;height:84px;display:block;border-radius:16px;border:2.5px solid #1a1a1a}.cat button.hd{cursor:pointer;touch-action:manipulation}.cat .hd:focus-visible{outline-offset:-4px}.cat.hop>.hd img{animation:hop .45s ease-out}@keyframes hop{40%{transform:translateY(-8px) rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.cat .hd img{animation:none!important}}
+.cat .hd img{width:84px;height:84px;display:block;border-radius:16px;border:2.5px solid #1a1a1a}.cat button.hd{cursor:pointer;touch-action:manipulation}.cat .hd:focus-visible{outline-offset:-4px}.cat.hop .hd img{animation:hop .45s ease-out}@keyframes hop{40%{transform:translateY(-8px) rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.cat .hd img{animation:none!important}}
 .cat .nm{display:block;font:400 21px/1.1 'Bagel Fat One','ZCOOL KuaiLe',system-ui,sans-serif;margin:0}
 .cat .hd small{display:block;font-size:13px;font-weight:600;line-height:1.3;margin-top:2px}.cat .hd .tot{font-weight:800}.cat .hd .sum{text-align:right;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
 .bill{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;background:#fff}.bill.paid{background:#e4f9c9}.bill+.bill{border-top:2px dashed #1a1a1a}
@@ -61,9 +61,12 @@ ol{padding-left:22px;margin:8px 0 0;display:grid;gap:8px}
 .icon{width:120px;height:120px;border-radius:27px;border:3px solid #1a1a1a;display:block;margin:12px 0}
 .copy{font:800 16px 'DM Sans',sans-serif;min-height:48px;padding:0 18px;border:3px solid #1a1a1a;border-radius:14px;background:#ffd23f;color:#1a1a1a}
 .url{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
-@media(max-width:379px){h1{font-size:36px}.cat .hd{grid-template-columns:64px minmax(0,1fr) auto}.cat .hd img{width:64px;height:64px}.cat .nm{font-size:18px}}
+@media(max-width:379px){h1{font-size:36px}.cat .hd img{width:64px;height:64px}.cat .nm{font-size:18px}}
 
-.cat .hd[aria-expanded=false]{grid-template-columns:56px minmax(0,1fr) auto}.cat .hd[aria-expanded=false] img{width:56px;height:56px;border-radius:12px}
+/* a folded group looks like a file with sheets under it */
+.cat.shut{margin-bottom:10px;box-shadow:0 5px 0 -3px #fff,0 5px 0 0 #1a1a1a,0 10px 0 -6px #fff,0 10px 0 -3px #1a1a1a}
+.pleat{overflow:hidden;position:relative;background:#c9c2b0}.pleat>div{position:relative;overflow:hidden;backface-visibility:hidden}.pleat i{position:absolute;inset:0;background:#1a1a1a;opacity:0}
+.cat .hd[aria-expanded=false] img{width:56px;height:56px;border-radius:12px}
 .mrow{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center}.mrow img{width:84px;height:84px;border-radius:16px;border:2.5px solid #1a1a1a}.mrow div{display:grid;gap:6px}.f .mrow input{height:44px;margin:0;padding:0 10px}.f .mrow input:first-child{font-weight:800}#oT{outline:0}
 .stick{position:sticky;bottom:-18px;background:#fff;padding:12px 18px 18px;margin:0 -18px -18px;border-top:3px solid #1a1a1a}
 .billsTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
@@ -199,7 +202,7 @@ function render(){
   if(shut){const m=el("span","sum",amt);m.append(el("small","","Paid ✓"));h.append(m)}else{t.style.gridColumn="2/-1"; // one bill already shows its own amount
    if(bs.length>1)t.append(el("small","tot",(amt?amt+" · ":"")+(all?"Paid ✓":`${p} of ${bs.length} paid`)))}
   top.append(h);
-  box.dataset.k=k;const rows=bs.map(row);box.append(top,...shut?[]:rows);return box});
+  if(shut)box.classList.add("shut");box.dataset.k=k;const rows=bs.map(row);box.append(top,...shut?[]:rows);return box});
  hop=null;$("list").replaceChildren(...cards);
  if(at)[...$("list").querySelectorAll("button")].find(e=>e.dataset[at[0]]===at[1])?.focus({preventScroll:true});
  if(!cards.length)$("list").append(el("p","dash","No bills yet. Add your first one."));
@@ -220,6 +223,35 @@ function render(){
   e.append(el("b","",new Date(y,m-1,d).toLocaleDateString("en-SG",{day:"numeric",month:"short",year:"numeric"})+" · "+money(l.amt)),el("div","",l.name+(l.note?": "+l.note:"")));const p=el("div","",`, ${mName(l.from,{month:"short"})} to ${mName(add(l.date.slice(0,7),-1),{month:"short"})}`),s=el("span","fat",money(l.amt/k)+" a month");s.style.fontSize="22px";p.prepend(s);e.append(p);return e}));
  $("next").textContent="Start "+mName(add(S.month,1),{month:"long"});arm=false;
 }
+const timers={},calm=matchMedia("(prefers-reduced-motion:reduce)"),FOLD=460;
+// Paper sound made in code, so no file is needed. iPhones only allow sound after a tap, so wake() runs on taps.
+const paper={ctx:null,
+ wake(){try{if(!this.ctx){if(navigator.audioSession)navigator.audioSession.type="ambient";this.ctx=new(window.AudioContext||window.webkitAudioContext)()}if(this.ctx.state!=="running")this.ctx.resume().catch(()=>{})}catch(e){}},
+ make(rate,folding){const n=Math.round(rate*.62),d=new Float32Array(n),hit=folding?.43:.3;let low=0,prev=0,snap=0,s1=0,s2=0;const soft=1-Math.exp(-2*Math.PI*4200/rate); // takes off the harsh top end
+  const hump=(t,c,w)=>Math.exp(-(((t-c)/w)**2));
+  for(let i=0;i<n;i++){const t=i/rate,env=.5*hump(t,.09,.05)+.8*hump(t,hit*.68,.075)+hump(t,hit,.022),w=Math.random()*2-1;
+   low+=.42*(w-low);const hiss=low-prev;prev=low; // soft high hiss of paper sliding
+   if(Math.random()<env*260/rate)snap=(Math.random()<.5?-1:1)*(.35+.65*Math.random());snap*=Math.exp(-1/(rate*.0011)); // tiny crackles
+   const k=t-hit,tap=folding&&k>0?Math.sin(2*Math.PI*150*k)*Math.exp(-k*55)*.55:0; // the file landing shut
+   s1+=soft*(hiss*.55*env+snap*w*.7*Math.min(1,env*1.6)-s1);s2+=soft*(s1-s2);d[i]=(s2*1.8+tap*.5)*Math.min(1,(n-i)/(rate*.03))}
+  let m=0;for(const x of d)m=Math.max(m,Math.abs(x));return d.map(x=>x/m*.55)},
+ play(folding){const c=this.ctx;if(!c)return;const go=()=>{const d=this.make(c.sampleRate,folding),b=c.createBuffer(1,d.length,c.sampleRate),n=c.createBufferSource();b.getChannelData(0).set(d);n.buffer=b;n.connect(c.destination);n.start()};
+  try{if(c.state==="running")go();else{const t=Date.now();c.resume().then(()=>{if(Date.now()-t<250)go()}).catch(()=>{})}}catch(e){}}};
+const boxOf=k=>$("list").querySelector(`.cat[data-k="${k}"]`);
+// Folds (or opens) the bills under a monster like a pleated sheet: each strip tilts the opposite way to the one above.
+function pleat(box,closing){
+ const rows=[...box.querySelectorAll(".bill")],img=box.querySelector(".hd img"),H=rows.reduce((s,e)=>s+e.offsetHeight,0),P=rows.length*2,h=H/P,W=rows[0].offsetWidth,steps=[...Array(13).keys()].map(i=>{const x=i/12,a=(closing?x:1-x);return a*a*(3-2*a)*Math.PI/2}),o={duration:FOLD,easing:"linear",fill:"both"};
+ const wrap=el("div");wrap.inert=true;wrap.setAttribute("aria-hidden","true");
+ const runs=[];
+ for(let i=0;i<P;i++){const s=el("div","pleat"),f=el("div"),all=el("div"),sh=el("i"),up=i%2===0;f.style.cssText=`height:${h}px;width:${W}px;transform-origin:50% ${up?"0":"100%"};${up?"":"position:absolute;bottom:0"}`;all.style.cssText=`margin-top:${-i*h}px`;all.append(...rows.map(e=>e.cloneNode(true)));f.append(all,sh);s.append(f);wrap.append(s);
+  runs.push(s.animate(steps.map(a=>({height:h*Math.cos(a)+"px"})),o),f.animate(steps.map(a=>({transform:`perspective(600px) rotateX(${(up?-1:1)*a*180/Math.PI}deg)`})),o),sh.animate(steps.map(a=>({opacity:Math.sin(a)*(up?.5:.22)})),o))}
+ rows.forEach(e=>e.hidden=true);box.append(wrap);
+ const big=img.offsetWidth+"px",sizes=[{width:big,height:big},{width:"56px",height:"56px"}];runs.push(img.animate(closing?sizes:sizes.reverse(),{duration:FOLD,easing:"ease-in-out",fill:"both"}));
+ return Promise.all(runs.map(a=>a.finished)).then(()=>{if(!closing){wrap.remove();rows.forEach(e=>e.hidden=false);runs.forEach(a=>a.cancel())}}).catch(()=>{})}
+function foldUp(k){opened.delete(k);const box=boxOf(k);if(!box||!box.querySelector("[data-fold]"))return render();paper.play(true);
+ if(calm.matches||!box.animate)return render();
+ pleat(box,true).then(()=>{if(!box.isConnected)return;render();const b=boxOf(k);b?.animate([{transform:"scale(1.03,.86)"},{transform:"translateY(-9px) scale(.98,1.06)",offset:.3},{transform:"scale(1.015,.95)",offset:.55},{transform:"translateY(-3px) scale(1,1.015)",offset:.77},{transform:"none"}],{duration:520,easing:"ease-out"})})}
+function unfold(k){opened.add(k);render();const box=boxOf(k);paper.play(false);if(box&&box.animate&&!calm.matches)pleat(box,false)}
 function note(){const t=$("rate").value.trim(),bad=t!==""&&!okRate(num(t));$("rate").setAttribute("aria-invalid",bad);
  $("rateNote").textContent=bad?"Type how many ringgit you got for S$1, between 2 and 5. "+(S.rate?"Your last good rate is still used.":"Still using 3.30 as a guess."):S.rate?"Using your own rate for ringgit bills.":"Using 3.30 as a guess (~) until you key in the rate you really got."}
 function show(){$("start").hidden=true;$("app").hidden=false;$("rate").value=S.rate??"";render();note()}
@@ -230,9 +262,9 @@ $("here").onclick=()=>{$("install").hidden=true;$("setup").hidden=false};
 $("load").onclick=()=>{const t=$("code").value,i=t.indexOf("{"),j=t.lastIndexOf("}");
  try{S=clean(JSON.parse(t.slice(i,j+1).replace(/[\u201c\u201d]/g,'"')));save();show();scrollTo(0,0)}catch(e){$("codeErr").textContent="That isn't a full setup code. Copy all of it, from the first { to the last }."}};
 $("empty").onclick=()=>{if(S)return show();const n=new Date();S=clean({app:"monster-bills",month:n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0"),bills:[],outs:[{name:"Savings",amt:0}]});save();show()};
-$("list").onclick=e=>{const h=e.target.closest("[data-fold]");if(h){const k=h.dataset.fold;if(!opened.delete(k))opened.add(k);return render()}const x=e.target.closest("[data-edit]");if(x)return openBill(x.dataset.edit);const b=e.target.closest(".tk");if(!b)return;const id=b.dataset.id;if(S.paid[id])delete S.paid[id];else{S.paid[id]=true;const k=hop=S.bills.find(x=>x.id===id).m;
+$("list").onclick=e=>{const h=e.target.closest("[data-fold]");if(h){const k=h.dataset.fold;paper.wake();clearTimeout(timers[k]);return opened.has(k)?foldUp(k):unfold(k)}const x=e.target.closest("[data-edit]");if(x)return openBill(x.dataset.edit);const b=e.target.closest(".tk");if(!b)return;const id=b.dataset.id;if(S.paid[id])delete S.paid[id];else{S.paid[id]=true;const k=hop=S.bills.find(x=>x.id===id).m;
  // let the laugh show for a moment before a finished group folds
- if(S.bills.every(x=>x.m!==k||S.paid[x.id])){opened.add(k);setTimeout(()=>{if(opened.delete(k))render()},1400)}}save();render()};
+ if(S.bills.every(x=>x.m!==k||S.paid[x.id])){opened.add(k);paper.wake();clearTimeout(timers[k]);timers[k]=setTimeout(()=>{if(opened.has(k))foldUp(k)},1100)}}save();render()};
 $("rate").oninput=()=>{const t=$("rate").value.trim(),v=num(t);if(t===""||okRate(v)){S.rate=t===""?null:v;save();render()}note()};
 
 let pick="other";
