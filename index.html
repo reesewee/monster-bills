@@ -35,19 +35,22 @@ input::placeholder{color:#767676;font-weight:600}
 :focus-visible{outline:4px solid #6b4eff;outline-offset:3px}
 .sm{font-size:14px}
 .cat{border:3px solid #1a1a1a;border-radius:20px;overflow:hidden;background:#fff}
-.cat>.hd{width:100%;display:grid;align-items:center;color:inherit;font:inherit;text-align:left;border:0;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;padding:8px 12px 8px 8px;border-bottom:3px solid #1a1a1a}
-.cat>.hd img{width:84px;height:84px;display:block;border-radius:16px;border:2.5px solid #1a1a1a}.cat>button.hd{cursor:pointer;touch-action:manipulation}.cat>.hd:focus-visible{outline-offset:-4px}.cat>.hd:last-child{border-bottom:0}.cat.hop>.hd img{animation:hop .45s ease-out}@keyframes hop{40%{transform:translateY(-8px) rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.cat>.hd img{animation:none!important}}
+.cat .hd{width:100%;display:grid;align-items:center;color:inherit;font:inherit;text-align:left;border:0;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;padding:8px 12px 8px 8px;background:none}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.top:not(:last-child){border-bottom:3px solid #1a1a1a}
+.cat .hd img{width:84px;height:84px;display:block;border-radius:16px;border:2.5px solid #1a1a1a}.cat button.hd{cursor:pointer;touch-action:manipulation}.cat .hd:focus-visible{outline-offset:-4px}.cat.hop>.hd img{animation:hop .45s ease-out}@keyframes hop{40%{transform:translateY(-8px) rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.cat .hd img{animation:none!important}}
 .cat .nm{display:block;font:400 21px/1.1 'Bagel Fat One','ZCOOL KuaiLe',system-ui,sans-serif;margin:0}
-.cat .hd small{display:block;font-size:13px;font-weight:600;line-height:1.3;margin-top:2px}.cat .hd .ren{font-weight:800;text-decoration:underline}.cat .hd .sum{text-align:right;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
-.bill{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:10px 12px;border:0;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
-.bill+.bill{border-top:2px dashed #1a1a1a}.bill[aria-pressed=true]{background:#e4f9c9}.bill:focus-visible{outline-offset:-4px}
+.cat .hd small{display:block;font-size:13px;font-weight:600;line-height:1.3;margin-top:2px}.cat .hd .tot{font-weight:800}.cat .hd .sum{text-align:right;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.bill{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;background:#fff}.bill.paid{background:#e4f9c9}.bill+.bill{border-top:2px dashed #1a1a1a}
+.tk{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px 10px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}.tk:focus-visible,.pen:focus-visible{outline-offset:-4px}
+.pen{width:52px;min-height:48px;display:grid;place-items:center;padding:0;border:0;background:none;color:#1a1a1a;cursor:pointer;touch-action:manipulation}.pen span{width:36px;height:36px;display:grid;place-items:center;border:2.5px solid #1a1a1a;border-radius:99px;background:#ffd23f;font:800 18px/1 'DM Sans',system-ui,sans-serif}
+
 .bill small{display:block;font-size:13px;color:#4a4a4a}
 .bill b{display:block;line-height:1.2;font-weight:800}
-.bill[aria-pressed=true] b{text-decoration:line-through}
+.bill.paid b{text-decoration:line-through}
 .bill .a{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 .bill .t{width:40px;height:40px;border:3px solid #1a1a1a;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:24px;font-weight:800}
-.bill[aria-pressed=true] .t{background:#b6f36a}
-.bill:disabled,input:disabled{opacity:.6}
+.bill.paid .t{background:#b6f36a}
+input:disabled{opacity:.6}
 .tag{display:inline-block;background:#1a1a1a;color:#ffd23f;border-radius:99px;font-size:13px;font-weight:800;padding:0 8px}
 .tag.late{background:#c93414;color:#fff}
 .row{display:grid;grid-template-columns:92px minmax(0,1fr) 74px;gap:10px;align-items:center}
@@ -58,9 +61,10 @@ ol{padding-left:22px;margin:8px 0 0;display:grid;gap:8px}
 .icon{width:120px;height:120px;border-radius:27px;border:3px solid #1a1a1a;display:block;margin:12px 0}
 .copy{font:800 16px 'DM Sans',sans-serif;min-height:48px;padding:0 18px;border:3px solid #1a1a1a;border-radius:14px;background:#ffd23f;color:#1a1a1a}
 .url{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
-@media(max-width:379px){h1{font-size:36px}.cat>.hd{grid-template-columns:64px minmax(0,1fr) auto}.cat>.hd img{width:64px;height:64px}.cat .nm{font-size:18px}}
+@media(max-width:379px){h1{font-size:36px}.cat .hd{grid-template-columns:64px minmax(0,1fr) auto}.cat .hd img{width:64px;height:64px}.cat .nm{font-size:18px}}
 
-.cat>.hd[aria-expanded=false]{grid-template-columns:56px minmax(0,1fr) auto}.cat>.hd[aria-expanded=false] img{width:56px;height:56px;border-radius:12px}
+.cat .hd[aria-expanded=false]{grid-template-columns:56px minmax(0,1fr) auto}.cat .hd[aria-expanded=false] img{width:56px;height:56px;border-radius:12px}
+.billsTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 [hidden]{display:none!important}
 .btn{font:800 16px 'DM Sans',system-ui,sans-serif;min-height:48px;padding:0 16px;border:3px solid #1a1a1a;border-radius:14px;background:#ffd23f;color:#1a1a1a;cursor:pointer;touch-action:manipulation}
 .btn.w{background:#fff}.btn.red{background:#c93414;color:#fff}.btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -103,9 +107,8 @@ textarea{width:100%;height:130px;font:14px/1.4 ui-monospace,Menlo,monospace;font
  <div class="eq fat"><span>S$1 = RM</span><input id="rate" inputmode="decimal" autocomplete="off" placeholder="3.30" aria-describedby="rateNote"></div>
  <p class="sm" id="rateNote" style="margin-top:8px" aria-live="polite"></p></section>
 <section class="figs"><div class="card grape"><span class="fat" id="fBills"></span>Bills this month</div><div class="card tom"><span class="fat" id="fGap"></span><span id="fGapL"></span></div><div class="card"><span class="fat" id="fLeft"></span><span id="fLeftL"></span></div></section>
-<section class="card stack"><h2>Bills · 账单</h2><p class="sm" id="hint"></p><p class="err sm" id="saveErr" role="alert"></p>
- <div class="stack" id="list"></div>
- <div class="btns"><button class="btn" id="add" type="button">Add a bill</button><button class="btn w" id="edit" type="button">Edit bills</button></div></section>
+<section class="card stack"><div class="billsTop"><h2>Bills · 账单</h2><button class="btn" id="add" type="button">Add a bill</button></div><p class="sm" id="hint"></p><p class="err sm" id="saveErr" role="alert"></p>
+ <div class="stack" id="list"></div></section>
 <section class="card grape stack"><h2>Does my salary cover it?</h2><div class="stack" id="flow"></div><p id="verdict" style="font-size:18px;font-weight:800"></p><button class="btn w" id="nums" type="button">Change my numbers</button></section>
 <section class="card stack" id="laterBox"><h2>Big ones later</h2><div class="stack" id="later"></div></section>
 <section class="card stack"><h2>Month and backup</h2><p class="sm">Only this device has your bills. Copy a backup after big changes and keep it somewhere private.</p>
@@ -142,6 +145,7 @@ const ym=s=>s.split("-").map(Number);
 const add=(s,n)=>{const[y,m]=ym(s),d=new Date(y,m-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const mName=(s,o={month:"long",year:"numeric"})=>{const[y,m]=ym(s);return new Date(y,m-1,1).toLocaleDateString("en-SG",o)};
 const due=b=>{const[y,m]=ym(S.month);return new Date(y,m-1,Math.min(b.day,new Date(y,m,0).getDate()))};
+const pen=(kind,v,label)=>{const e=el("button","pen");e.type="button";e.dataset[kind]=v;e.setAttribute("aria-label",label);e.append(el("span","","✎"));return e};
 const uid=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const pos=(v,d=0)=>Number.isFinite(v)&&v>=0?v:d;
 const str=(v,n)=>String(v??"").slice(0,n);
@@ -161,43 +165,43 @@ function clean(d){
   note:str(d.note,300),backup:/^[\w.-]{1,39}\/[\w.-]{1,100}$/.test(d.backup||"")?d.backup:""};
 }
 const catName=k=>S?.names[k]||CATS.find(c=>c[0]===k)[2]; // their own name, or the original one
-let S=null,editing=false,cur=null,hop=null;
+let S=null,cur=null,hop=null;
 const opened=new Set(); // fully paid groups the person has open; the rest stay folded
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("saveErr").textContent=""}catch(e){$("saveErr").textContent="This device won't let me save. Your changes will be lost when you close me."}}
 
 function render(){
  const own=okRate(S.rate),r=own?S.rate:EST,sgd=b=>b.cur==="MYR"?b.amt/r:b.amt;
  const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
- const focus=document.activeElement?.dataset?.id;
- const foldFocus=document.activeElement?.dataset?.fold;
+ const at=Object.entries(document.activeElement?.dataset||{}).find(x=>["id","edit","cat","fold"].includes(x[0]));
  $("month").textContent=mName(S.month);
  let total=0,left=0,cnt=0;
  const groups=new Map(),mark=b=>b.cur==="MYR"&&!own?"~":"";
  for(const b of [...S.bills].sort((a,b)=>(a.day||99)-(b.day||99)))groups.set(b.m,[...groups.get(b.m)||[],b]); // earliest due category first
  const row=b=>{
-  const v=sgd(b),done=!!S.paid[b.id],e=el("button","bill");
+  const v=sgd(b),done=!!S.paid[b.id],e=el("button","tk"),w=el("div","bill"+(done?" paid":""));
   total+=v;if(!done){left+=v;cnt++}
-  e.type="button";e.dataset.id=b.id;if(!editing)e.setAttribute("aria-pressed",done);
+  e.type="button";e.dataset.id=b.id;e.setAttribute("aria-pressed",done);
   const mid=el("span"),d=el("small","",b.day?due(b).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})+" ":"No date yet");
   if(b.day&&!done){const k=Math.round((due(b)-today)/864e5);if(k<=3)d.append(el("span","tag"+(k<0?" late":""),k<0?"Overdue":k===0?"Today":k===1?"Tomorrow":"In "+k+" days"))}
   mid.append(el("b","",b.name),d,el("small","",b.how));
   const a=el("span","a");a.append(el("span","",b.amt?mark(b)+money(v):"Not set"));if(b.cur==="MYR")a.append(el("small","","RM"+b.amt.toFixed(2)));
-  e.append(mid,a,el("span","t",editing?"✎":done?"✓":""));return e};
- const cards=[...groups].map(([k,bs])=>{const c=CATS.find(x=>x[0]===k),p=bs.filter(b=>S.paid[b.id]).length,all=p===bs.length,box=el("section","cat"+(hop===k&&all?" hop":"")),fold=all&&!editing,shut=fold&&!opened.has(k),h=el(fold||editing?"button":"div","hd"),t=el("span");
+  e.append(el("span","t",done?"✓":""),mid,a);w.append(e,pen("edit",b.id,"Edit "+b.name));return w};
+ const cards=[...groups].map(([k,bs])=>{const c=CATS.find(x=>x[0]===k),p=bs.filter(b=>S.paid[b.id]).length,all=p===bs.length,box=el("section","cat"+(hop===k&&all?" hop":"")),fold=all,shut=fold&&!opened.has(k),h=el(fold?"button":"div","hd"),top=el("div","top"),t=el("span");
   if(fold){h.type="button";h.dataset.fold=k;h.setAttribute("aria-expanded",!shut)}
-  if(editing){h.type="button";h.dataset.cat=k}
-  h.style.background=TINT[k];new Image().src=`m/${k}-happy.webp`;
-  t.append(el("span","nm",c[1]),el("small","",catName(k)));if(editing)t.append(el("small","ren","✎ Rename"));
+  top.style.background=TINT[k];new Image().src=`m/${k}-happy.webp`;
+  t.append(el("span","nm",c[1]),el("small","",catName(k)));
   const sum=bs.reduce((s,b)=>s+sgd(b),0);h.append(pic(k,all),t);
-  if(bs.length>1||shut){const m=el("span","sum",sum?(bs.some(mark)?"~":"")+money(sum):"");m.append(el("small","",all?"Paid ✓":`${p} of ${bs.length} paid`));h.append(m)}else t.style.gridColumn="2/-1"; // one bill already shows its own amount
-  box.dataset.k=k;const rows=bs.map(row);box.append(h,...shut?[]:rows);return box});
+  const amt=sum?(bs.some(mark)?"~":"")+money(sum):"";
+  if(shut){const m=el("span","sum",amt);m.append(el("small","","Paid ✓"));h.append(m)}else{t.style.gridColumn="2/-1"; // one bill already shows its own amount
+   if(bs.length>1)t.append(el("small","tot",(amt?amt+" · ":"")+(all?"Paid ✓":`${p} of ${bs.length} paid`)))}
+  top.append(h);if(!shut)top.append(pen("cat",k,"Rename category "+catName(k)));
+  box.dataset.k=k;const rows=bs.map(row);box.append(top,...shut?[]:rows);return box});
  hop=null;$("list").replaceChildren(...cards);
- if(foldFocus)$("list").querySelector(`[data-fold="${foldFocus}"]`)?.focus({preventScroll:true});
- if(focus)[...$("list").querySelectorAll(".bill")].find(e=>e.dataset.id===focus)?.focus({preventScroll:true});
+ if(at)[...$("list").querySelectorAll("button")].find(e=>e.dataset[at[0]]===at[1])?.focus({preventScroll:true});
  if(!cards.length)$("list").append(el("p","dash","No bills yet. Add your first one."));
  if(S.note)$("list").append(el("p","dash",S.note));
- $("hint").textContent=editing?"Tap a bill to change it or move it to another category. Tap a monster to rename its category.":"Tap a bill when it's paid. A paid group folds up. Tap its monster to open it.";
- $("edit").textContent=editing?"Done editing":"Edit bills";
+ $("hint").textContent="Tap a bill when it's paid. Tap ✎ to change it. A paid group folds up, so tap its monster to open it.";
+
  const gap=total-S.limit;
  $("fBills").textContent=round(total);$("fGap").textContent=round(Math.abs(gap));$("fGapL").textContent=gap>0?"Over my limit":"Under my limit";
  $("fLeft").textContent=round(left);$("fLeftL").textContent=cnt?`Still to pay (${cnt})`:"All paid!";
@@ -222,11 +226,11 @@ $("here").onclick=()=>{$("install").hidden=true;$("setup").hidden=false};
 $("load").onclick=()=>{const t=$("code").value,i=t.indexOf("{"),j=t.lastIndexOf("}");
  try{S=clean(JSON.parse(t.slice(i,j+1).replace(/[\u201c\u201d]/g,'"')));save();show();scrollTo(0,0)}catch(e){$("codeErr").textContent="That isn't a full setup code. Copy all of it, from the first { to the last }."}};
 $("empty").onclick=()=>{if(S)return show();const n=new Date();S=clean({app:"monster-bills",month:n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0"),bills:[],outs:[{name:"Savings",amt:0}]});save();show()};
-$("list").onclick=e=>{const h=e.target.closest("[data-fold]");if(h){const k=h.dataset.fold;if(!opened.delete(k))opened.add(k);return render()}const c=e.target.closest("[data-cat]");if(c)return openCat(c.dataset.cat);const b=e.target.closest(".bill");if(!b)return;const id=b.dataset.id;if(editing)return openBill(id);if(S.paid[id])delete S.paid[id];else{S.paid[id]=true;const k=hop=S.bills.find(x=>x.id===id).m;
+$("list").onclick=e=>{const h=e.target.closest("[data-fold]");if(h){const k=h.dataset.fold;if(!opened.delete(k))opened.add(k);return render()}const c=e.target.closest("[data-cat]");if(c)return openCat(c.dataset.cat);const x=e.target.closest("[data-edit]");if(x)return openBill(x.dataset.edit);const b=e.target.closest(".tk");if(!b)return;const id=b.dataset.id;if(S.paid[id])delete S.paid[id];else{S.paid[id]=true;const k=hop=S.bills.find(x=>x.id===id).m;
  // let the laugh show for a moment before a finished group folds
  if(S.bills.every(x=>x.m!==k||S.paid[x.id])){opened.add(k);setTimeout(()=>{if(opened.delete(k))render()},1400)}}save();render()};
 $("rate").oninput=()=>{const t=$("rate").value.trim(),v=num(t);if(t===""||okRate(v)){S.rate=t===""?null:v;save();render()}note()};
-$("edit").onclick=()=>{editing=!editing;render()};
+
 let pick="other";
 const face=(k,tail)=>{const c=CATS.find(x=>x[0]===k),w=el("span","",catName(k));w.append(el("small","",c[1]));const f=document.createDocumentFragment();f.append(pic(k),w);if(tail)f.append(el("i","",tail));return f};
 const setPick=k=>{pick=k;$("bM").replaceChildren(face(k,"Change"));for(const b of $("mG").children)b.setAttribute("aria-pressed",b.dataset.k===k)};
