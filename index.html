@@ -52,7 +52,7 @@ input::placeholder{color:#767676;font-weight:600}
 .bill.paid .t{background:#b6f36a}
 input:disabled{opacity:.6}
 .tag{display:inline-block;background:#1a1a1a;color:#ffd23f;border-radius:99px;font-size:13px;font-weight:800;padding:0 8px}
-.tag.late{background:#c93414;color:#fff}
+.tag.old{background:#6b4eff;color:#fff}.tag.late{background:#c93414;color:#fff}
 .row{display:grid;grid-template-columns:92px minmax(0,1fr) 74px;gap:10px;align-items:center}
 .row b{text-align:right}.bar{height:20px;border:3px solid #1a1a1a;border-radius:99px}
 .dash{border:3px dashed #1a1a1a;border-radius:18px;padding:12px;background:#fff7d1;font-size:15px}
@@ -109,11 +109,12 @@ textarea{width:100%;height:130px;font:14px/1.4 ui-monospace,Menlo,monospace;font
 </main>
 <main id="app" hidden>
 <header><div><span class="pill" id="month"></span><h1>My money monsters</h1></div><img src="m/hero.webp" alt="Orange one-eyed monster waving"><p id="finding"></p></header>
+<section class="card stack" id="bkBox" hidden><h2>Time to back up</h2><p id="bkText"></p><div class="btns"><button class="btn" id="bkGo" type="button">Back up now</button><button class="btn w" id="bkNo" type="button">Remind me tomorrow</button></div></section>
 <section class="card lime"><label for="rate">My real exchange rate this month · 汇率</label>
  <div class="eq fat"><span>S$1 = RM</span><input id="rate" inputmode="decimal" autocomplete="off" placeholder="3.30" aria-describedby="rateNote"></div>
  <p class="sm" id="rateNote" style="margin-top:8px" aria-live="polite"></p></section>
 <section class="figs"><div class="card grape"><span class="fat" id="fBills"></span>Bills this month</div><div class="card tom"><span class="fat" id="fGap"></span><span id="fGapL"></span></div><div class="card"><span class="fat" id="fLeft"></span><span id="fLeftL"></span></div></section>
-<section class="card stack"><div class="billsTop"><h2>Bills · 账单</h2><button class="btn" id="add" type="button">Add a bill</button></div><p class="sm" id="hint"></p><p class="err sm" id="saveErr" role="alert"></p>
+<section class="card stack"><div class="billsTop"><h2>Bills · 账单</h2><button class="btn" id="add" type="button">Add a bill</button></div><p class="sm" id="hint"></p><p class="dash sm" id="oldNote" hidden></p><p class="err sm" id="saveErr" role="alert"></p>
  <div class="stack" id="list"></div>
  <button class="btn w" id="mons" type="button">Edit monsters</button></section>
 <section class="card grape stack"><h2>Does my salary cover it?</h2><div class="stack" id="flow"></div><p id="verdict" style="font-size:18px;font-weight:800"></p><button class="btn w" id="nums" type="button">Change my numbers</button></section>
@@ -122,18 +123,19 @@ textarea{width:100%;height:130px;font:14px/1.4 ui-monospace,Menlo,monospace;font
  <div class="btns"><button class="btn" id="next" type="button"></button><button class="btn w" id="backup" type="button">Copy backup</button><button class="btn w" id="restore" type="button">Paste a code</button></div>
  <p class="sm" id="msg" role="status"></p><a class="btn" id="gh" hidden target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Now paste it into GitHub</a><textarea id="out" readonly hidden aria-label="Backup code"></textarea></section>
 </main>
-<dialog id="dBill" aria-labelledby="dT"><form class="f" id="fB" method="dialog"><h2 id="dT"></h2>
+<dialog id="dBill" aria-labelledby="dT"><form class="f" id="fB" method="dialog"><h2 id="dT"></h2><p class="dash" id="bO" hidden></p>
  <label>Name<input id="bN" maxlength="60" autocomplete="off"></label>
  <div class="two"><label>Amount<input id="bA" inputmode="decimal" autocomplete="off"></label><label>Currency<select id="bC"><option value="SGD">S$</option><option value="MYR">RM</option></select></label>
  <label>Day of month<input id="bD" inputmode="numeric" placeholder="No date" autocomplete="off"></label></div>
  <div><b class="sm" id="mL">Category</b><button class="pick" id="bM" type="button" aria-expanded="false" aria-controls="mG"></button><div class="grid" id="mG" role="group" aria-labelledby="mL" hidden></div></div>
  <label>How I pay<input id="bH" maxlength="80" autocomplete="off"></label>
  <label class="chk"><input type="checkbox" id="bR">Comes every month</label>
+ <label class="chk"><input type="checkbox" id="bV">Amount changes every month</label>
  <p class="err sm" id="bE" role="alert"></p>
- <div class="btns"><button class="btn" id="bS">Save</button><button class="btn w" id="bX" type="button">Cancel</button><button class="btn red" id="bK" type="button">Delete</button></div></form></dialog>
+ <div class="btns stick"><button class="btn" id="bS">Save</button><button class="btn w" id="bX" type="button">Cancel</button><button class="btn red" id="bK" type="button">Delete</button></div></form></dialog>
 <dialog id="dMon" aria-labelledby="oT"><form class="f" id="fO" method="dialog"><h2 id="oT" tabindex="-1" autofocus>Edit monsters</h2><p class="sm">The top box is the monster's name. The bottom box is its category. Empty a box to get the original name back.</p>
  <div class="f" id="oF"></div><div class="btns stick"><button class="btn">Save</button><button class="btn w" id="oX" type="button">Cancel</button></div></form></dialog>
-<dialog id="dNum" aria-labelledby="nT"><form class="f" id="fN" method="dialog"><h2 id="nT">My numbers (S$)</h2><div class="f" id="nF"></div><p class="err sm" id="nE" role="alert"></p><div class="btns"><button class="btn">Save</button><button class="btn w" id="nX" type="button">Cancel</button></div></form></dialog>
+<dialog id="dNum" aria-labelledby="nT"><form class="f" id="fN" method="dialog"><h2 id="nT">My numbers (S$)</h2><div class="f" id="nF"></div><label class="chk" id="nL"><input type="checkbox" id="nI"><span>My savings already include the money for "Big ones later"</span></label><p class="err sm" id="nE" role="alert"></p><div class="btns"><button class="btn">Save</button><button class="btn w" id="nX" type="button">Cancel</button></div></form></dialog>
 <script>
 {
 const KEY="monster-bills-v1",EST=3.3;
@@ -164,10 +166,12 @@ function clean(d){
  if(!d||d.app!=="monster-bills"||!Array.isArray(d.bills)||!isYM(d.month))throw new Error("format");
  const ids=new Set(),old=d.v!==2; // before v2 Big Chomp was drawn for a card bill; it now means food
  const bills=d.bills.slice(0,100).map(b=>{let id=/^[a-z0-9]{1,30}$/.test(b.id)?b.id:uid();if(ids.has(id))id=uid();ids.add(id);
-  return{id,name:str(b.name,60)||"Bill",amt:pos(b.amt),cur:b.cur==="MYR"?"MYR":"SGD",day:Number.isInteger(b.day)&&b.day>=1&&b.day<=31?b.day:null,how:str(b.how,80),m:old&&b.m==="mari"&&/card/i.test(b.name)?"trust":CATS.some(c=>c[0]===b.m)?b.m:"other",rep:!!b.rep}});
+  const m=old&&b.m==="mari"&&/card/i.test(b.name)?"trust":CATS.some(c=>c[0]===b.m)?b.m:"other",rep=!!b.rep;
+  // vary: a new amount each month (card bills by default). old: still showing last month's amount.
+  return{id,name:str(b.name,60)||"Bill",amt:pos(b.amt),cur:b.cur==="MYR"?"MYR":"SGD",day:Number.isInteger(b.day)&&b.day>=1&&b.day<=31?b.day:null,how:str(b.how,80),m,rep,vary:typeof b.vary==="boolean"?b.vary:rep&&m==="trust",old:b.old===true}});
  return{app:"monster-bills",v:2,month:d.month,limit:pos(d.limit),salary:pos(d.salary),
   outs:(Array.isArray(d.outs)?d.outs:[]).slice(0,10).map(o=>({name:str(o.name,30),amt:pos(o.amt)})),
-  rate:okRate(d.rate)?d.rate:null,bills,paid:Object.fromEntries([...ids].filter(i=>d.paid&&d.paid[i]===true).map(i=>[i,true])),
+  inSav:d.inSav===true,rate:okRate(d.rate)?d.rate:null,bills,paid:Object.fromEntries([...ids].filter(i=>d.paid&&d.paid[i]===true).map(i=>[i,true])),
   later:(Array.isArray(d.later)?d.later:[]).filter(l=>/^20\d\d-\d\d-\d\d$/.test(l.date)&&isYM(l.from)).slice(0,30).map(l=>({name:str(l.name,60),note:str(l.note,120),date:l.date,amt:pos(l.amt),from:l.from})),
   names:own(d.names,30),mons:own(d.mons,24),
   note:str(d.note,300),backup:/^[\w.-]{1,39}\/[\w.-]{1,100}$/.test(d.backup||"")?d.backup:""};
@@ -180,7 +184,11 @@ try{for(const k of JSON.parse(localStorage.getItem(FK)||"[]"))closed.add(k)}catc
 const keep=()=>{try{localStorage.setItem(FK,JSON.stringify([...closed]))}catch(e){}};
 const paidUp=k=>S.bills.every(b=>b.m!==k||S.paid[b.id]);
 const setFold=(k,shut)=>{opened.delete(k);closed.delete(k);if(paidUp(k)){if(!shut)opened.add(k)}else if(shut)closed.add(k);keep()};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("saveErr").textContent=""}catch(e){$("saveErr").textContent="This device won't let me save. Your changes will be lost when you close me."}}
+// When the last backup was made, and whether anything has changed since.
+const BK="monster-bills-backup-log",DAY=864e5;let log={at:null,dirty:true,snooze:0};
+try{log={...log,...JSON.parse(localStorage.getItem(BK)||"{}")}}catch(e){}
+const setLog=o=>{Object.assign(log,o);try{localStorage.setItem(BK,JSON.stringify(log))}catch(e){}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));setLog({dirty:true});$("saveErr").textContent=""}catch(e){$("saveErr").textContent="This device won't let me save. Your changes will be lost when you close me."}}
 
 function render(){
  const own=okRate(S.rate),r=own?S.rate:EST,sgd=b=>b.cur==="MYR"?b.amt/r:b.amt;
@@ -188,7 +196,7 @@ function render(){
  const at=Object.entries(document.activeElement?.dataset||{}).find(x=>["id","edit","fold"].includes(x[0]));
  $("month").textContent=mName(S.month);
  let total=0,left=0,cnt=0;
- const groups=new Map(),mark=b=>b.cur==="MYR"&&!own?"~":"";
+ const groups=new Map(),mark=b=>b.old||b.cur==="MYR"&&!own?"~":"";
  for(const b of [...S.bills].sort((a,b)=>(a.day||99)-(b.day||99)))groups.set(b.m,[...groups.get(b.m)||[],b]); // earliest due category first
  const tag=b=>{if(!b.day)return null;const k=Math.round((due(b)-today)/864e5);return k<=3?el("span","tag"+(k<0?" late":""),k<0?"Overdue":k===0?"Today":k===1?"Tomorrow":"In "+k+" days"):null};
  const row=b=>{
@@ -196,7 +204,7 @@ function render(){
   total+=v;if(!done){left+=v;cnt++}
   e.type="button";e.dataset.id=b.id;e.setAttribute("aria-pressed",done);
   const mid=el("span"),d=el("small","",b.day?due(b).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})+" ":"No date yet");
-  const g=!done&&tag(b);if(g)d.append(g);
+  const g=!done&&tag(b);if(g)d.append(g);if(b.old)d.append(el("span","tag old","Old amount"));
   mid.append(el("b","",b.name),d,el("small","",b.how));
   const a=el("span","a");a.append(el("span","",b.amt?mark(b)+money(v):"Not set"));if(b.cur==="MYR")a.append(el("small","","RM"+b.amt.toFixed(2)));
   e.append(el("span","t",done?"✓":""),mid,a);w.append(e,pen(b.id,"Edit "+b.name));return w};
@@ -216,13 +224,19 @@ function render(){
  if(S.note)$("list").append(el("p","dash",S.note));
  $("hint").textContent="Tap a bill when it's paid. Tap ✎ to change it. Tap a monster to fold or open its group.";
 
+ const olds=S.bills.filter(b=>b.old).length;$("oldNote").hidden=!olds;$("oldNote").textContent=`${olds} bill${olds===1?" still has":"s still have"} last month's amount, so the totals are a guess (~). Tap ✎ and key in the new amount.`;
+ $("bkBox").hidden=!(log.dirty&&S.bills.length&&Date.now()>log.snooze&&(!log.at||Date.now()-log.at>3*DAY));
+ $("bkText").textContent=log.at?`Your last backup was ${Math.floor((Date.now()-log.at)/DAY)} days ago, and you've changed things since.`:"I have no record of a backup from this app, so your latest changes may be only on this device.";
  const gap=total-S.limit;
  $("fBills").textContent=round(total);$("fGap").textContent=round(Math.abs(gap));$("fGapL").textContent=gap>0?"Over my limit":"Under my limit";
  $("fLeft").textContent=round(left);$("fLeftL").textContent=cnt?`Still to pay (${cnt})`:"All paid!";
  $("finding").textContent=`Bills come to ${round(total)}. That's ${round(Math.abs(gap))} ${gap>0?"over":"under"} my ${round(S.limit)} limit, before food and transport.`;
+ // monthly share of the big bills that are still ahead
+ const share=l=>{const[y,m]=ym(l.date),[fy,fm]=ym(l.from);return l.amt/Math.max(1,(y-fy)*12+m-fm)};
+ const aside=S.inSav?0:S.later.filter(l=>l.from<=S.month&&S.month<l.date.slice(0,7)).reduce((s,l)=>s+share(l),0);
  const col=["#b6f36a","#ffd23f","#7fd6ff","#c9a7ff"],max=Math.max(S.salary,total,1);
- $("flow").replaceChildren(...[["Salary",S.salary,"#fff"],["Bills",total,"#ff5a36"],...S.outs.map((o,i)=>[o.name,o.amt,col[i%4]])].map(([l,v,c])=>{const w=el("div","row"),b=el("span","bar");b.style.background=c;b.style.width=Math.min(100,v/max*100)+"%";w.append(el("span","",l),b,el("b","",round(v)));return w}));
- const over=S.salary-total-S.outs.reduce((s,o)=>s+o.amt,0);
+ $("flow").replaceChildren(...[["Salary",S.salary,"#fff"],["Bills",total,"#ff5a36"],...S.outs.map((o,i)=>[o.name,o.amt,col[i%4]]),...aside?[["Big ones later",aside,"#ff9fd0"]]:[]].map(([l,v,c])=>{const w=el("div","row"),b=el("span","bar");b.style.background=c;b.style.width=Math.min(100,v/max*100)+"%";w.append(el("span","",l),b,el("b","",round(v)));return w}));
+ const over=S.salary-total-S.outs.reduce((s,o)=>s+o.amt,0)-aside;
  $("verdict").textContent=over<0?`Short by ${round(-over)}. Save less this month, but don't take money out of savings.`:`Yes, with ${round(over)} left for daily spending.`;
  const L=S.later.filter(l=>l.date.slice(0,7)>=S.month);
  $("laterBox").hidden=!L.length;
@@ -267,11 +281,12 @@ function begin(paste){$("app").hidden=true;$("start").hidden=false;const own=nav
 let arm=false;
 $("here").onclick=()=>{$("install").hidden=true;$("setup").hidden=false};
 $("load").onclick=()=>{const t=$("code").value,i=t.indexOf("{"),j=t.lastIndexOf("}");
- try{S=clean(JSON.parse(t.slice(i,j+1).replace(/[\u201c\u201d]/g,'"')));save();show();scrollTo(0,0)}catch(e){$("codeErr").textContent="That isn't a full setup code. Copy all of it, from the first { to the last }."}};
+ try{S=clean(JSON.parse(t.slice(i,j+1).replace(/[\u201c\u201d]/g,'"')));save();setLog({at:Date.now(),dirty:false,snooze:0});show();scrollTo(0,0)}catch(e){$("codeErr").textContent="That isn't a full setup code. Copy all of it, from the first { to the last }."}};
 $("empty").onclick=()=>{if(S)return show();const n=new Date();S=clean({app:"monster-bills",month:n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0"),bills:[],outs:[{name:"Savings",amt:0}]});save();show()};
-$("list").onclick=e=>{const h=e.target.closest("[data-fold]");if(h){const k=h.dataset.fold;paper.wake();clearTimeout(timers[k]);return h.getAttribute("aria-expanded")==="true"?foldUp(k):unfold(k)}const x=e.target.closest("[data-edit]");if(x)return openBill(x.dataset.edit);const b=e.target.closest(".tk");if(!b)return;const id=b.dataset.id;if(S.paid[id])delete S.paid[id];else{S.paid[id]=true;const k=hop=S.bills.find(x=>x.id===id).m;
+$("list").onclick=e=>{const h=e.target.closest("[data-fold]");if(h){const k=h.dataset.fold;paper.wake();clearTimeout(timers[k]);return h.getAttribute("aria-expanded")==="true"?foldUp(k):unfold(k)}const x=e.target.closest("[data-edit]");if(x)return openBill(x.dataset.edit);const b=e.target.closest(".tk");if(!b)return;const id=b.dataset.id;if(!S.paid[id]&&S.bills.find(x=>x.id===id).old)return openBill(id,true);tick(id)};
+function tick(id){if(S.paid[id])delete S.paid[id];else{S.paid[id]=true;const k=hop=S.bills.find(x=>x.id===id).m;
  // let the laugh show for a moment before a finished group folds
- if(paidUp(k)){opened.add(k);paper.wake();clearTimeout(timers[k]);timers[k]=setTimeout(()=>{if(opened.has(k)&&paidUp(k))foldUp(k)},1100)}}save();render()};
+ if(paidUp(k)){opened.add(k);paper.wake();clearTimeout(timers[k]);timers[k]=setTimeout(()=>{if(opened.has(k)&&paidUp(k))foldUp(k)},1100)}}save();render()}
 $("rate").oninput=()=>{const t=$("rate").value.trim(),v=num(t);if(t===""||okRate(v)){S.rate=t===""?null:v;save();render()}note()};
 
 let pick="other";
@@ -281,26 +296,32 @@ const openGrid=o=>{$("mG").hidden=!o;$("bM").setAttribute("aria-expanded",o)};
 const fillGrid=()=>$("mG").replaceChildren(...CATS.map(([k])=>{const b=el("button");b.type="button";b.dataset.k=k;b.append(face(k));return b}));
 $("mG").onclick=e=>{const b=e.target.closest("button");if(b){setPick(b.dataset.k);openGrid(false);$("bM").focus()}};
 $("bM").onclick=()=>openGrid($("mG").hidden);
-function openBill(id){cur=id;const b=S.bills.find(x=>x.id===id)||{name:"",amt:"",cur:"SGD",day:null,how:"",m:"other",rep:true};
- $("dT").textContent=id?"Change this bill":"Add a bill";$("bN").value=b.name;$("bA").value=b.amt;$("bC").value=b.cur;$("bD").value=b.day??"";fillGrid();setPick(b.m);openGrid(false);$("bH").value=b.how;$("bR").checked=b.rep;$("bE").textContent="";$("bK").hidden=!id;$("bK").textContent="Delete";$("dBill").showModal()}
+let payAfter=false;
+function openBill(id,pay=false){cur=id;payAfter=pay;const b=S.bills.find(x=>x.id===id)||{name:"",amt:"",cur:"SGD",day:null,how:"",m:"other",rep:true,vary:false,old:false};
+ $("bO").hidden=!b.old;$("bO").textContent="This is last month's amount. Key in the new one"+(pay?" before you tick it as paid.":".");$("bS").textContent=pay?"Save and tick as paid":"Save";$("bV").checked=b.vary;
+ $("dT").textContent=id?"Change this bill":"Add a bill";$("bN").value=b.name;$("bA").value=b.amt;$("bC").value=b.cur;$("bD").value=b.day??"";fillGrid();setPick(b.m);openGrid(false);$("bH").value=b.how;$("bR").checked=b.rep;$("bE").textContent="";$("bK").hidden=!id;$("bK").textContent="Delete";$("dBill").showModal();if(b.old){$("bA").focus();$("bA").select()}}
 $("add").onclick=()=>openBill(null);$("bX").onclick=()=>$("dBill").close();
 $("fB").onsubmit=e=>{e.preventDefault();const name=$("bN").value.trim(),a=$("bA").value.trim(),amt=a===""?0:num(a),d=$("bD").value.trim(),day=d===""?null:Number(d);
  if(!name)return $("bE").textContent="Give the bill a name.";if(!(amt>=0))return $("bE").textContent="Type the amount as a number, like 45.49.";if(day!==null&&!(Number.isInteger(day)&&day>=1&&day<=31))return $("bE").textContent="Day must be 1 to 31, or empty.";
- const b={id:cur||uid(),name,amt,cur:$("bC").value,day,how:$("bH").value.trim(),m:pick,rep:$("bR").checked},i=S.bills.findIndex(x=>x.id===cur);
- if(i<0)S.bills.push(b);else S.bills[i]=b;closed.delete(b.m);keep();save();$("dBill").close();render()};
+ const b={id:cur||uid(),name,amt,cur:$("bC").value,day,how:$("bH").value.trim(),m:pick,rep:$("bR").checked,vary:$("bV").checked,old:false},i=S.bills.findIndex(x=>x.id===cur);
+ if(i<0)S.bills.push(b);else S.bills[i]=b;closed.delete(b.m);keep();save();$("dBill").close();if(payAfter)tick(b.id);else render()};
 $("bK").onclick=()=>{if($("bK").textContent==="Delete")return $("bK").textContent="Tap again to delete";S.bills=S.bills.filter(b=>b.id!==cur);delete S.paid[cur];save();$("dBill").close();render()};
 $("mons").onclick=()=>{$("oF").replaceChildren(...CATS.map(([k,m,c])=>{const w=el("div","mrow"),box=(kind,v,ph,n,label)=>{const i=el("input");i.dataset[kind]=k;i.value=v;i.placeholder=ph;i.maxLength=n;i.autocomplete="off";i.setAttribute("aria-label",label+" for "+m);return i},t=el("div");
  t.append(box("mon",monName(k),m,24,"Monster name"),box("cat",catName(k),c,30,"Category name"));w.append(pic(k),t);return w}));$("dMon").showModal();$("dMon").scrollTop=0};
 $("oX").onclick=()=>$("dMon").close();
 $("fO").onsubmit=e=>{e.preventDefault();S.mons={};S.names={};for(const[k,m,c]of CATS){const g=x=>$("oF").querySelector(`[data-${x}=${k}]`).value.trim(),a=g("mon"),b=g("cat");if(a&&a!==m)S.mons[k]=a;if(b&&b!==c)S.names[k]=b}save();$("dMon").close();render()};
-$("nums").onclick=()=>{$("nE").textContent="";$("nF").replaceChildren(...[["My limit",S.limit],["Salary",S.salary],...S.outs.map(o=>[o.name,o.amt])].map(([l,v])=>{const w=el("label","",l),i=el("input");i.inputMode="decimal";i.value=v;w.append(i);return w}));$("dNum").showModal()};
+$("nums").onclick=()=>{$("nE").textContent="";$("nF").replaceChildren(...[["My limit",S.limit],["Salary",S.salary],...S.outs.map(o=>[o.name,o.amt])].map(([l,v])=>{const w=el("label","",l),i=el("input");i.inputMode="decimal";i.value=v;w.append(i);return w}));$("nI").checked=S.inSav;$("nL").hidden=!S.later.length;$("dNum").showModal()};
 $("nX").onclick=()=>$("dNum").close();
-$("fN").onsubmit=e=>{e.preventDefault();const v=[...$("nF").querySelectorAll("input")].map(i=>num(i.value));if(v.some(x=>!(x>=0)))return $("nE").textContent="Every box needs a number.";[S.limit,S.salary]=v;S.outs.forEach((o,i)=>o.amt=v[i+2]);save();$("dNum").close();render()};
+$("fN").onsubmit=e=>{e.preventDefault();const v=[...$("nF").querySelectorAll("input")].map(i=>num(i.value));if(v.some(x=>!(x>=0)))return $("nE").textContent="Every box needs a number.";[S.limit,S.salary]=v;S.inSav=$("nI").checked;S.outs.forEach((o,i)=>o.amt=v[i+2]);save();$("dNum").close();render()};
 $("next").onclick=()=>{const once=S.bills.filter(b=>!b.rep).length,open=S.bills.filter(b=>!S.paid[b.id]).length;
- if(!arm){arm=true;$("next").textContent="Tap again to start";$("msg").textContent=`This clears your ticks and exchange rate, and removes ${once} one-time bill${once===1?"":"s"}.${open?` ${open} still not ticked as paid.`:""} Copy a backup first if you want to keep this month.`;return}
- closed.clear();opened.clear();keep();S.month=add(S.month,1);S.bills=S.bills.filter(b=>b.rep);S.paid={};S.rate=null;S.note="";$("out").hidden=true;$("gh").hidden=true;save();show();$("msg").textContent="Done. Now update the amounts that change, like your card bills.";scrollTo(0,0)};
+ if(!arm){arm=true;$("next").textContent="Tap again to start";$("msg").textContent=`This clears your ticks and exchange rate, and removes ${once} one-time bill${once===1?"":"s"}.${open?` ${open} still not ticked as paid.`:""} ${log.dirty?"You haven't backed up since your last change. ":""}Copy a backup first if you want to keep this month.`;return}
+ closed.clear();opened.clear();keep();S.month=add(S.month,1);S.bills=S.bills.filter(b=>b.rep);for(const b of S.bills)if(b.vary)b.old=true;S.paid={};S.rate=null;S.note="";$("out").hidden=true;$("gh").hidden=true;save();show();$("msg").textContent="Done. Bills that change are marked, so key in their new amounts.";scrollTo(0,0)};
+const backedUp=()=>{setLog({at:Date.now(),dirty:false,snooze:0});render()};
+$("gh").addEventListener("click",()=>setTimeout(backedUp,0)); // copying alone isn't a backup when it still has to go to GitHub
+$("bkGo").onclick=()=>{$("backup").click();$("backup").closest("section").scrollIntoView({behavior:"smooth"})};
+$("bkNo").onclick=()=>{setLog({snooze:Date.now()+DAY});render()};
 $("backup").onclick=async()=>{const t=JSON.stringify(S),n=new Date(),p=x=>String(x).padStart(2,"0");$("out").value=t;$("out").hidden=false;
- if(S.backup){$("gh").hidden=false;$("gh").href=`https://github.com/${S.backup}/new/main?filename=${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}-${p(n.getHours())}${p(n.getMinutes())}${p(n.getSeconds())}.json`}try{await navigator.clipboard.writeText(t);$("msg").textContent=S.backup?"Copied. Tap below, paste it into the big box, then tap Commit changes.":"Copied. Paste it into a locked note."}catch(e){$("out").focus();$("out").select();$("msg").textContent="Copy the text below, then paste it "+(S.backup?"into GitHub.":"into a locked note.")}};
+ if(S.backup){$("gh").hidden=false;$("gh").href=`https://github.com/${S.backup}/new/main?filename=${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}-${p(n.getHours())}${p(n.getMinutes())}${p(n.getSeconds())}.json`}try{await navigator.clipboard.writeText(t);if(!S.backup)backedUp();$("msg").textContent=S.backup?"Copied. Tap below, paste it into the big box, then tap Commit changes.":"Copied. Paste it into a locked note."}catch(e){$("out").focus();$("out").select();$("msg").textContent="Copy the text below, then paste it "+(S.backup?"into GitHub.":"into a locked note.")}};
 $("restore").onclick=()=>{begin(true);scrollTo(0,0)};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S&&!$("app").hidden)render()});
 try{const t=localStorage.getItem(KEY);if(t)S=clean(JSON.parse(t))}catch(e){S=null}
