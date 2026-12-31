@@ -70,6 +70,7 @@ ol{padding-left:22px;margin:8px 0 0;display:grid;gap:8px}
 .mrow{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center}.mrow img{width:84px;height:84px;border-radius:16px;border:2.5px solid #1a1a1a}.mrow div{display:grid;gap:6px}.f .mrow input{height:44px;margin:0;padding:0 10px}.f .mrow input:first-child{font-weight:800}#oT{outline:0}
 .stick{position:sticky;bottom:-18px;background:#fff;padding:12px 18px 18px;margin:0 -18px -18px;border-top:3px solid #1a1a1a}
 .billsTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.chev{width:12px;height:12px;margin-right:8px;border:solid #1a1a1a;border-width:3.5px 0 0 3.5px;transform:translateY(3px) rotate(45deg)}
 [hidden]{display:none!important}
 .btn{font:800 16px 'DM Sans',system-ui,sans-serif;min-height:48px;padding:0 16px;border:3px solid #1a1a1a;border-radius:14px;background:#ffd23f;color:#1a1a1a;cursor:pointer;touch-action:manipulation}
 .btn.w{background:#fff}.btn.red{background:#c93414;color:#fff}.btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -174,6 +175,11 @@ function clean(d){
 const catName=k=>S?.names[k]||CATS.find(c=>c[0]===k)[2],monName=k=>S?.mons[k]||CATS.find(c=>c[0]===k)[1]; // their own name, or the original one
 let S=null,cur=null,hop=null;
 const opened=new Set(); // fully paid groups the person has open; the rest stay folded
+const FK="monster-bills-folds",closed=new Set(); // unfinished groups the person has folded; remembered on this device
+try{for(const k of JSON.parse(localStorage.getItem(FK)||"[]"))closed.add(k)}catch(e){}
+const keep=()=>{try{localStorage.setItem(FK,JSON.stringify([...closed]))}catch(e){}};
+const paidUp=k=>S.bills.every(b=>b.m!==k||S.paid[b.id]);
+const setFold=(k,shut)=>{opened.delete(k);closed.delete(k);if(paidUp(k)){if(!shut)opened.add(k)}else if(shut)closed.add(k);keep()};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("saveErr").textContent=""}catch(e){$("saveErr").textContent="This device won't let me save. Your changes will be lost when you close me."}}
 
 function render(){
@@ -184,22 +190,23 @@ function render(){
  let total=0,left=0,cnt=0;
  const groups=new Map(),mark=b=>b.cur==="MYR"&&!own?"~":"";
  for(const b of [...S.bills].sort((a,b)=>(a.day||99)-(b.day||99)))groups.set(b.m,[...groups.get(b.m)||[],b]); // earliest due category first
+ const tag=b=>{if(!b.day)return null;const k=Math.round((due(b)-today)/864e5);return k<=3?el("span","tag"+(k<0?" late":""),k<0?"Overdue":k===0?"Today":k===1?"Tomorrow":"In "+k+" days"):null};
  const row=b=>{
   const v=sgd(b),done=!!S.paid[b.id],e=el("button","tk"),w=el("div","bill"+(done?" paid":""));
   total+=v;if(!done){left+=v;cnt++}
   e.type="button";e.dataset.id=b.id;e.setAttribute("aria-pressed",done);
   const mid=el("span"),d=el("small","",b.day?due(b).toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})+" ":"No date yet");
-  if(b.day&&!done){const k=Math.round((due(b)-today)/864e5);if(k<=3)d.append(el("span","tag"+(k<0?" late":""),k<0?"Overdue":k===0?"Today":k===1?"Tomorrow":"In "+k+" days"))}
+  const g=!done&&tag(b);if(g)d.append(g);
   mid.append(el("b","",b.name),d,el("small","",b.how));
   const a=el("span","a");a.append(el("span","",b.amt?mark(b)+money(v):"Not set"));if(b.cur==="MYR")a.append(el("small","","RM"+b.amt.toFixed(2)));
   e.append(el("span","t",done?"✓":""),mid,a);w.append(e,pen(b.id,"Edit "+b.name));return w};
- const cards=[...groups].map(([k,bs])=>{const p=bs.filter(b=>S.paid[b.id]).length,all=p===bs.length,box=el("section","cat"+(hop===k&&all?" hop":"")),fold=all,shut=fold&&!opened.has(k),h=el(fold?"button":"div","hd"),top=el("div","top"),t=el("span");
-  if(fold){h.type="button";h.dataset.fold=k;h.setAttribute("aria-expanded",!shut)}
+ const cards=[...groups].map(([k,bs])=>{const p=bs.filter(b=>S.paid[b.id]).length,all=p===bs.length,box=el("section","cat"+(hop===k&&all?" hop":"")),shut=all?!opened.has(k):closed.has(k),h=el("button","hd"),top=el("div","top"),t=el("span");
+  h.type="button";h.dataset.fold=k;h.setAttribute("aria-expanded",!shut);
   top.style.background=TINT[k];new Image().src=`m/${k}-happy.webp`;
   t.append(el("span","nm",monName(k)),el("small","",catName(k)));
   const sum=bs.reduce((s,b)=>s+sgd(b),0);h.append(pic(k,all),t);
   const amt=sum?(bs.some(mark)?"~":"")+money(sum):"";
-  if(shut){const m=el("span","sum",amt);m.append(el("small","","Paid ✓"));h.append(m)}else{t.style.gridColumn="2/-1"; // one bill already shows its own amount
+  if(shut){const m=el("span","sum",amt);m.append(el("small","",all?"Paid ✓":`${p} of ${bs.length} paid`));h.append(m);const next=bs.map(b=>S.paid[b.id]?null:tag(b)).find(Boolean);if(next)t.append(next)}else{h.append(el("span","chev")); // one bill already shows its own amount
    if(bs.length>1)t.append(el("small","tot",(amt?amt+" · ":"")+(all?"Paid ✓":`${p} of ${bs.length} paid`)))}
   top.append(h);
   if(shut)box.classList.add("shut");box.dataset.k=k;const rows=bs.map(row);box.append(top,...shut?[]:rows);return box});
@@ -207,7 +214,7 @@ function render(){
  if(at)[...$("list").querySelectorAll("button")].find(e=>e.dataset[at[0]]===at[1])?.focus({preventScroll:true});
  if(!cards.length)$("list").append(el("p","dash","No bills yet. Add your first one."));
  if(S.note)$("list").append(el("p","dash",S.note));
- $("hint").textContent="Tap a bill when it's paid. Tap ✎ to change it. A paid group folds up, so tap its monster to open it.";
+ $("hint").textContent="Tap a bill when it's paid. Tap ✎ to change it. Tap a monster to fold or open its group.";
 
  const gap=total-S.limit;
  $("fBills").textContent=round(total);$("fGap").textContent=round(Math.abs(gap));$("fGapL").textContent=gap>0?"Over my limit":"Under my limit";
@@ -248,10 +255,10 @@ function pleat(box,closing){
  rows.forEach(e=>e.hidden=true);box.append(wrap);
  const big=img.offsetWidth+"px",sizes=[{width:big,height:big},{width:"56px",height:"56px"}];runs.push(img.animate(closing?sizes:sizes.reverse(),{duration:FOLD,easing:"ease-in-out",fill:"both"}));
  return Promise.all(runs.map(a=>a.finished)).then(()=>{if(!closing){wrap.remove();rows.forEach(e=>e.hidden=false);runs.forEach(a=>a.cancel())}}).catch(()=>{})}
-function foldUp(k){opened.delete(k);const box=boxOf(k);if(!box||!box.querySelector("[data-fold]"))return render();paper.play(true);
+function foldUp(k){setFold(k,true);const box=boxOf(k);if(!box)return render();paper.play(true);
  if(calm.matches||!box.animate)return render();
  pleat(box,true).then(()=>{if(!box.isConnected)return;render();const b=boxOf(k);b?.animate([{transform:"scale(1.03,.86)"},{transform:"translateY(-9px) scale(.98,1.06)",offset:.3},{transform:"scale(1.015,.95)",offset:.55},{transform:"translateY(-3px) scale(1,1.015)",offset:.77},{transform:"none"}],{duration:520,easing:"ease-out"})})}
-function unfold(k){opened.add(k);render();const box=boxOf(k);paper.play(false);if(box&&box.animate&&!calm.matches)pleat(box,false)}
+function unfold(k){setFold(k,false);render();const box=boxOf(k);paper.play(false);if(box&&box.animate&&!calm.matches)pleat(box,false)}
 function note(){const t=$("rate").value.trim(),bad=t!==""&&!okRate(num(t));$("rate").setAttribute("aria-invalid",bad);
  $("rateNote").textContent=bad?"Type how many ringgit you got for S$1, between 2 and 5. "+(S.rate?"Your last good rate is still used.":"Still using 3.30 as a guess."):S.rate?"Using your own rate for ringgit bills.":"Using 3.30 as a guess (~) until you key in the rate you really got."}
 function show(){$("start").hidden=true;$("app").hidden=false;$("rate").value=S.rate??"";render();note()}
@@ -262,9 +269,9 @@ $("here").onclick=()=>{$("install").hidden=true;$("setup").hidden=false};
 $("load").onclick=()=>{const t=$("code").value,i=t.indexOf("{"),j=t.lastIndexOf("}");
  try{S=clean(JSON.parse(t.slice(i,j+1).replace(/[\u201c\u201d]/g,'"')));save();show();scrollTo(0,0)}catch(e){$("codeErr").textContent="That isn't a full setup code. Copy all of it, from the first { to the last }."}};
 $("empty").onclick=()=>{if(S)return show();const n=new Date();S=clean({app:"monster-bills",month:n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0"),bills:[],outs:[{name:"Savings",amt:0}]});save();show()};
-$("list").onclick=e=>{const h=e.target.closest("[data-fold]");if(h){const k=h.dataset.fold;paper.wake();clearTimeout(timers[k]);return opened.has(k)?foldUp(k):unfold(k)}const x=e.target.closest("[data-edit]");if(x)return openBill(x.dataset.edit);const b=e.target.closest(".tk");if(!b)return;const id=b.dataset.id;if(S.paid[id])delete S.paid[id];else{S.paid[id]=true;const k=hop=S.bills.find(x=>x.id===id).m;
+$("list").onclick=e=>{const h=e.target.closest("[data-fold]");if(h){const k=h.dataset.fold;paper.wake();clearTimeout(timers[k]);return h.getAttribute("aria-expanded")==="true"?foldUp(k):unfold(k)}const x=e.target.closest("[data-edit]");if(x)return openBill(x.dataset.edit);const b=e.target.closest(".tk");if(!b)return;const id=b.dataset.id;if(S.paid[id])delete S.paid[id];else{S.paid[id]=true;const k=hop=S.bills.find(x=>x.id===id).m;
  // let the laugh show for a moment before a finished group folds
- if(S.bills.every(x=>x.m!==k||S.paid[x.id])){opened.add(k);paper.wake();clearTimeout(timers[k]);timers[k]=setTimeout(()=>{if(opened.has(k))foldUp(k)},1100)}}save();render()};
+ if(paidUp(k)){opened.add(k);paper.wake();clearTimeout(timers[k]);timers[k]=setTimeout(()=>{if(opened.has(k)&&paidUp(k))foldUp(k)},1100)}}save();render()};
 $("rate").oninput=()=>{const t=$("rate").value.trim(),v=num(t);if(t===""||okRate(v)){S.rate=t===""?null:v;save();render()}note()};
 
 let pick="other";
@@ -280,7 +287,7 @@ $("add").onclick=()=>openBill(null);$("bX").onclick=()=>$("dBill").close();
 $("fB").onsubmit=e=>{e.preventDefault();const name=$("bN").value.trim(),a=$("bA").value.trim(),amt=a===""?0:num(a),d=$("bD").value.trim(),day=d===""?null:Number(d);
  if(!name)return $("bE").textContent="Give the bill a name.";if(!(amt>=0))return $("bE").textContent="Type the amount as a number, like 45.49.";if(day!==null&&!(Number.isInteger(day)&&day>=1&&day<=31))return $("bE").textContent="Day must be 1 to 31, or empty.";
  const b={id:cur||uid(),name,amt,cur:$("bC").value,day,how:$("bH").value.trim(),m:pick,rep:$("bR").checked},i=S.bills.findIndex(x=>x.id===cur);
- if(i<0)S.bills.push(b);else S.bills[i]=b;save();$("dBill").close();render()};
+ if(i<0)S.bills.push(b);else S.bills[i]=b;closed.delete(b.m);keep();save();$("dBill").close();render()};
 $("bK").onclick=()=>{if($("bK").textContent==="Delete")return $("bK").textContent="Tap again to delete";S.bills=S.bills.filter(b=>b.id!==cur);delete S.paid[cur];save();$("dBill").close();render()};
 $("mons").onclick=()=>{$("oF").replaceChildren(...CATS.map(([k,m,c])=>{const w=el("div","mrow"),box=(kind,v,ph,n,label)=>{const i=el("input");i.dataset[kind]=k;i.value=v;i.placeholder=ph;i.maxLength=n;i.autocomplete="off";i.setAttribute("aria-label",label+" for "+m);return i},t=el("div");
  t.append(box("mon",monName(k),m,24,"Monster name"),box("cat",catName(k),c,30,"Category name"));w.append(pic(k),t);return w}));$("dMon").showModal();$("dMon").scrollTop=0};
@@ -291,7 +298,7 @@ $("nX").onclick=()=>$("dNum").close();
 $("fN").onsubmit=e=>{e.preventDefault();const v=[...$("nF").querySelectorAll("input")].map(i=>num(i.value));if(v.some(x=>!(x>=0)))return $("nE").textContent="Every box needs a number.";[S.limit,S.salary]=v;S.outs.forEach((o,i)=>o.amt=v[i+2]);save();$("dNum").close();render()};
 $("next").onclick=()=>{const once=S.bills.filter(b=>!b.rep).length,open=S.bills.filter(b=>!S.paid[b.id]).length;
  if(!arm){arm=true;$("next").textContent="Tap again to start";$("msg").textContent=`This clears your ticks and exchange rate, and removes ${once} one-time bill${once===1?"":"s"}.${open?` ${open} still not ticked as paid.`:""} Copy a backup first if you want to keep this month.`;return}
- S.month=add(S.month,1);S.bills=S.bills.filter(b=>b.rep);S.paid={};S.rate=null;S.note="";$("out").hidden=true;$("gh").hidden=true;save();show();$("msg").textContent="Done. Now update the amounts that change, like your card bills.";scrollTo(0,0)};
+ closed.clear();opened.clear();keep();S.month=add(S.month,1);S.bills=S.bills.filter(b=>b.rep);S.paid={};S.rate=null;S.note="";$("out").hidden=true;$("gh").hidden=true;save();show();$("msg").textContent="Done. Now update the amounts that change, like your card bills.";scrollTo(0,0)};
 $("backup").onclick=async()=>{const t=JSON.stringify(S),n=new Date(),p=x=>String(x).padStart(2,"0");$("out").value=t;$("out").hidden=false;
  if(S.backup){$("gh").hidden=false;$("gh").href=`https://github.com/${S.backup}/new/main?filename=${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}-${p(n.getHours())}${p(n.getMinutes())}${p(n.getSeconds())}.json`}try{await navigator.clipboard.writeText(t);$("msg").textContent=S.backup?"Copied. Tap below, paste it into the big box, then tap Commit changes.":"Copied. Paste it into a locked note."}catch(e){$("out").focus();$("out").select();$("msg").textContent="Copy the text below, then paste it "+(S.backup?"into GitHub.":"into a locked note.")}};
 $("restore").onclick=()=>{begin(true);scrollTo(0,0)};
@@ -299,7 +306,13 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S&&!$("ap
 try{const t=localStorage.getItem(KEY);if(t)S=clean(JSON.parse(t))}catch(e){S=null}
 S?show():begin(false);
 navigator.storage?.persist?.().catch(()=>{});
-if("serviceWorker"in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker"in navigator&&location.protocol!=="file:"){
+ // Look for a new version each time the app comes back, and switch to it when nothing is being typed.
+ const sw=navigator.serviceWorker;let fresh=!sw.controller,ready=false;
+ const swap=()=>{const a=document.activeElement;if(ready&&S&&!$("app").hidden&&!document.querySelector("dialog[open]")&&!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))location.reload()};
+ sw.addEventListener("controllerchange",()=>{if(fresh){fresh=false;return}ready=true;swap()});
+ sw.register("sw.js").then(r=>document.addEventListener("visibilitychange",()=>{if(!document.hidden){swap();r.update().catch(()=>{})}})).catch(()=>{});
+}
 }
 </script>
 </body>
